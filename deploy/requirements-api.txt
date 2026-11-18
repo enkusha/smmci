@@ -1,0 +1,23 @@
+# API-only dependencies for the free Render deployment (no AI libraries).
+# Versions are the ones tested locally. The analysis worker, which needs
+# PyTorch and Transformers, runs elsewhere (see deploy/run-worker-online.sh).
+fastapi==0.162.0
+starlette==1.10.0
+uvicorn[standard]==0.54.0
+asyncpg==0.32.0
+httpx==0.28.1
+python-dotenv==1.2.4
+itsdangerous==2.2.0
+pydantic==2.14.2
+pydantic-settings==2.16.2
+python-multipart==0.0.33
+email-validator==2.3.0
+bcrypt==5.0.0
+APScheduler==3.11.3
+certifi==2026.10.23
+emoji==2.16.0
+beautifulsoup4==4.15.0
+langdetect==1.0.9
+numpy==2.5.4
+pandas==3.1.1
+scikit-learn==1.9.1

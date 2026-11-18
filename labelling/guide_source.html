@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Labelling Guide</title>
+<style>
+@page { size: A4; margin: 15mm 15mm 14mm 15mm; }
+* { box-sizing: border-box; }
+body { font-family: "Helvetica Neue", Arial, "Kefa", "Apple Color Emoji", sans-serif; font-size: 10pt; color: #1b1f24; line-height: 1.33; margin: 0; }
+.geez { font-family: "Kefa", "Helvetica Neue", sans-serif; }
+header { border-bottom: 3px solid #1F3864; padding-bottom: 6px; margin-bottom: 10px; }
+h1 { font-size: 19pt; margin: 0; color: #1F3864; }
+.sub { color: #555; font-size: 9.5pt; margin-top: 2px; }
+h2 { font-size: 12.5pt; color: #1F3864; margin: 11px 0 5px; padding-bottom: 2px; border-bottom: 1px solid #c9d3e6; page-break-after: avoid; }
+table { width: 100%; border-collapse: collapse; margin: 4px 0 6px; page-break-inside: avoid; }
+th { background: #1F3864; color: #fff; text-align: left; font-weight: 600; padding: 5px 7px; font-size: 9.6pt; }
+td { border-bottom: 1px solid #dfe4ec; padding: 5px 7px; vertical-align: top; }
+tr:nth-child(even) td { background: #f5f7fb; }
+.lab { font-weight: 700; white-space: nowrap; }
+.pos { color: #1a7f37; } .neg { color: #c62828; } .neu { color: #5a6270; } .skp { color: #8a6d00; }
+.rules { display: flex; gap: 8px; margin: 4px 0; }
+.rule { flex: 1; border: 1px solid #c9d3e6; border-left: 4px solid #1F3864; border-radius: 4px; padding: 7px 9px; background: #f8faff; }
+.rule b { display: block; font-size: 10.5pt; margin-bottom: 2px; color: #1F3864; }
+ul { margin: 3px 0 4px 18px; padding: 0; } li { margin: 2px 0; }
+.box { border: 1px solid #e3c66a; background: #fffaea; border-radius: 4px; padding: 7px 10px; margin-top: 6px; page-break-inside: avoid; }
+.steps li { margin: 3px 0; }
+.foot { margin-top: 12px; font-size: 8.5pt; color: #777; border-top: 1px solid #ddd; padding-top: 4px; }
+.page2 { page-break-before: always; }
+</style></head>
+<body>
+<header>
+  <h1>Comment Labelling Guide</h1>
+  <div class="sub">Social Media Monitoring and Comment Intelligence &middot; HiLCoE Senior Project &middot; Annotators: Enku Girma (A), Huda Salhadin (B), Abel Dereje (C)</div>
+</header>
+
+<h2>1. What you fill in</h2>
+<p style="margin:2px 0 4px">Each row is one YouTube comment. Fill in <b>three columns</b> only. Do not edit the other columns.</p>
+<table>
+<tr><th style="width:24%">Column</th><th>What to choose</th></tr>
+<tr><td class="lab">Sentiment</td><td>positive / neutral / negative / skip</td></tr>
+<tr><td class="lab">Language</td><td>am / am-latn / en / om / ti / mixed / emoji-only / other</td></tr>
+<tr><td class="lab">Notes <span style="font-weight:400">(optional)</span></td><td>The aspect the comment is about: voice, song, video, presenter, guest, topic, price&hellip;</td></tr>
+</table>
+
+<h2>2. The three golden rules</h2>
+<div class="rules">
+  <div class="rule"><b>1. Label alone</b>Do not look at each other's files or discuss comments until all three of you have finished.</div>
+  <div class="rule"><b>2. The writer's feeling</b>Judge how the writer feels, not whether you agree. Is the writer happy, unhappy, or only saying something?</div>
+  <div class="rule"><b>3. Max 10 seconds</b>If a comment takes longer than 10 seconds, choose your best guess and move on.</div>
+</div>
+
+<h2>3. Sentiment: how to decide</h2>
+<table>
+<tr><th style="width:13%">Label</th><th style="width:33%">Meaning</th><th>Examples</th></tr>
+<tr><td class="lab pos">positive</td><td>Praise, love, thanks, support, blessing</td><td><span class="geez">ተባረክ</span> &middot; <span class="geez">የኔ ጀግና</span> &middot; betam konjo &middot; Jegna berta &middot; God bless you &middot; Good job &middot; Waamaraa qabda ❤</td></tr>
+<tr><td class="lab neg">negative</td><td>Criticism, insult, anger, complaint, mockery</td><td><span class="geez">ውሸታም</span> &middot; <span class="geez">ምቀኛ</span> &middot; boring &middot; weshitam &middot; "the worst thing to listen to"</td></tr>
+<tr><td class="lab neu">neutral</td><td>Question, fact, information, timestamp, greeting or name with no opinion</td><td><span class="geez">መፅሐፉን የት ላግኘው?</span> &middot; 1:27 &middot; Hello from Adama &middot; Lyrics pls &middot; I am Somali</td></tr>
+<tr><td class="lab skp">skip</td><td>You can't understand it at all, or it is spam/advertising</td><td>Random letters &middot; links only &middot; "subscribe to my channel"</td></tr>
+</table>
+
+<h2>4. Tricky cases (everyone handles these the same way)</h2>
+<table>
+<tr><th style="width:27%">Case</th><th style="width:15%">Label</th><th>Rule</th></tr>
+<tr><td>Mixed feelings<br><i>"good voice but bad video"</i></td><td>the stronger one</td><td>Choose the feeling that dominates, usually the part after <i>but / <span class="geez">ግን</span> / gin</i>. If truly balanced, choose <b>neutral</b>.</td></tr>
+<tr><td>Condolence<br><i><span class="geez">ነፍስ ይማር</span>, RIP bro</i></td><td class="pos lab">positive</td><td>The writer is being supportive.</td></tr>
+<tr><td>Prayer / blessing<br><i>Amen, <span class="geez">እግዚአብሔር ይባርክህ</span></i></td><td class="pos lab">positive</td><td>A blessing is a positive attitude.</td></tr>
+<tr><td>Sarcasm<br><i>"Great job, late again 🙄"</i></td><td class="neg lab">negative</td><td>Label what the writer really means.</td></tr>
+<tr><td>Question with emotion<br><i>"Why are you so talented? 😍"</i></td><td class="pos lab">positive</td><td>It is praise in the form of a question.</td></tr>
+<tr><td>Politics</td><td>writer's feeling</td><td>Judge the writer's feeling towards the person or topic in the video, not whether you agree.</td></tr>
+</table>
+
+<h2>5. Emoji-only comments</h2>
+<table>
+<tr><th style="width:46%">Emoji</th><th>Label</th></tr>
+<tr><td style="font-size:12pt">❤ 🙏 🔥 👏 😍 🥰 🎉</td><td class="lab pos">positive</td></tr>
+<tr><td style="font-size:12pt">😡 👎 🤮</td><td class="lab neg">negative</td></tr>
+<tr><td style="font-size:12pt">😂 alone, or unclear emoji</td><td class="lab neu">neutral</td></tr>
+<tr><td style="font-size:12pt">😢 alone</td><td><span class="lab neu">neutral</span> &nbsp;(but 😢❤ "stay strong" is <span class="lab pos">positive</span>)</td></tr>
+</table>
+
+
+<h2>6. Language: how to decide</h2>
+<table>
+<tr><th style="width:15%">Choose</th><th style="width:42%">When</th><th>Example</th></tr>
+<tr><td class="lab">am</td><td>Amharic in Ge'ez letters</td><td class="geez">ድምፅሽ ያምራል</td></tr>
+<tr><td class="lab">am-latn</td><td>Amharic in English letters</td><td>betam konjo nesh</td></tr>
+<tr><td class="lab">en</td><td>English</td><td>Great song</td></tr>
+<tr><td class="lab">om</td><td>Afaan Oromo</td><td>Jabaadhu goota keenya</td></tr>
+<tr><td class="lab">ti</td><td>Tigrinya</td><td class="geez">ጽቡቕ ስራሕ</td></tr>
+<tr><td class="lab">mixed</td><td>Two languages in <b>one</b> comment</td><td>Wow betam konjo song</td></tr>
+<tr><td class="lab">emoji-only</td><td>No words at all</td><td>❤❤🔥</td></tr>
+<tr><td class="lab">other</td><td>Any other language</td><td>Swahili, French, Somali&hellip;</td></tr>
+</table>
+<p style="margin:3px 0">A name on its own does not change the language: <i>"best Asge"</i> is <b>en</b>.</p>
+
+<h2>7. Before you start: practice together (15 minutes)</h2>
+<ol class="steps">
+  <li>All three label the <b>first 20 rows</b> alone.</li>
+  <li>Compare those 20 together and agree on any rule you understood differently.</li>
+  <li>Write the new rule in the box below so all three follow it.</li>
+  <li>Then label the rest <b>alone</b>. Do not change your first 20 afterwards.</li>
+</ol>
+<div class="box"><b>Rules we agreed after practice:</b><br><br>1. ____________________________________________________________________________<br><br>2. ____________________________________________________________________________<br><br>3. ____________________________________________________________________________</div>
+
+<h2>8. Pace and returning the file</h2>
+<ul>
+  <li>Label about <b>300 comments per sitting</b>, then take a break. Tired people label badly.</li>
+  <li>Finish <b>all 1,500</b> within the same week.</li>
+  <li>Save with the same name (<b>labels_A.xlsx</b>, <b>labels_B.xlsx</b>, <b>labels_C.xlsx</b>) and send it back.</li>
+  <li>Never open <b>manifest.csv</b>: it holds the system's answers.</li>
+</ul>
+
+<h2>9. Why this matters</h2>
+<p style="margin:2px 0">Your three labels are compared to measure <b>agreement</b> (Cohen's and Fleiss' kappa). The majority label becomes the <b>gold label</b>, which is used to measure the system's accuracy per language. The same labels can later be used to fine-tune the model. Careful, independent labelling makes these results trustworthy.</p>
+
+<div class="foot">Same rules as the "Guidelines" tab in each labels_*.xlsx file.</div>
+</body></html>

@@ -1,0 +1,22 @@
+# Render Blueprint: the SMMCI API on Render's free plan.
+# Secrets (database, Google, YouTube, e-mail, session secret) are set in the
+# Render dashboard or through the Render API, never in this file.
+services:
+  - type: web
+    name: smmci-api
+    runtime: python
+    plan: free
+    region: virginia
+    buildCommand: pip install -r deploy/requirements-api.txt
+    startCommand: sh deploy/render-start.sh
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: ENV
+        value: production
+      - key: ANALYSIS_AUTO_RUN_ENABLED
+        value: "false"
+      - key: SCHEDULER_ENABLED
+        value: "false"

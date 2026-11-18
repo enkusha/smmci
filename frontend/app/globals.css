@@ -1,0 +1,149 @@
+@import 'tailwindcss';
+
+/*
+  shadcn-style olive + white + orange theme.
+
+  Strategy: define shadcn semantic tokens AND remap the legacy Tailwind palette
+  the codebase already uses (slate / cyan / emerald / white). Re-skinning happens
+  via tokens, not by editing every className. Warning/error/info colors
+  (amber / red / rose / sky) are deliberately left at their Tailwind defaults.
+*/
+
+@theme {
+  /* shadcn semantic tokens (light theme) */
+  --color-background: oklch(0.985 0.005 95);
+  --color-foreground: oklch(0.22 0.02 95);
+  --color-card: oklch(1 0 0);
+  --color-card-foreground: oklch(0.22 0.02 95);
+  --color-popover: oklch(1 0 0);
+  --color-popover-foreground: oklch(0.22 0.02 95);
+  --color-primary: oklch(0.48 0.08 110);
+  --color-primary-foreground: oklch(0.99 0.005 95);
+  --color-secondary: oklch(0.94 0.015 95);
+  --color-secondary-foreground: oklch(0.3 0.04 95);
+  --color-muted: oklch(0.95 0.012 95);
+  --color-muted-foreground: oklch(0.5 0.02 95);
+  --color-accent: oklch(0.72 0.18 50);
+  --color-accent-foreground: oklch(0.99 0.005 95);
+  --color-destructive: oklch(0.55 0.22 25);
+  --color-destructive-foreground: oklch(0.99 0.005 95);
+  --color-border: oklch(0.9 0.015 95);
+  --color-input: oklch(0.92 0.012 95);
+  --color-ring: oklch(0.72 0.18 50);
+  --radius: 0.75rem;
+
+  /* White remap: was bg/text overlay on dark surface, now needs to be dark on light */
+  --color-white: oklch(0.22 0.02 95);
+
+  /* Slate: was dark blue-gray, now inverted to cream/olive light scale */
+  --color-slate-50: oklch(0.12 0.018 95);
+  --color-slate-100: oklch(0.2 0.022 95);
+  --color-slate-200: oklch(0.28 0.022 95);
+  --color-slate-300: oklch(0.42 0.022 95);
+  /* 400/500 are used almost only as secondary text, so they stay dark enough
+     to read on the light background */
+  --color-slate-400: oklch(0.46 0.018 95);
+  --color-slate-500: oklch(0.54 0.015 95);
+  --color-slate-600: oklch(0.8 0.012 95);
+  --color-slate-700: oklch(0.88 0.012 95);
+  --color-slate-800: oklch(0.94 0.01 95);
+  --color-slate-900: oklch(0.97 0.008 95);
+  --color-slate-950: oklch(0.985 0.005 95);
+
+  /* Cyan: was the brand accent, now orange */
+  --color-cyan-50: oklch(0.97 0.025 55);
+  --color-cyan-100: oklch(0.93 0.06 55);
+  --color-cyan-200: oklch(0.86 0.12 55);
+  --color-cyan-300: oklch(0.78 0.16 52);
+  --color-cyan-400: oklch(0.72 0.18 50);
+  --color-cyan-500: oklch(0.65 0.2 45);
+  --color-cyan-600: oklch(0.56 0.2 40);
+  --color-cyan-700: oklch(0.46 0.18 38);
+  --color-cyan-800: oklch(0.38 0.15 38);
+  --color-cyan-900: oklch(0.3 0.12 38);
+  --color-cyan-950: oklch(0.22 0.1 38);
+
+  /* Emerald: was a secondary accent, now olive */
+  --color-emerald-50: oklch(0.97 0.025 110);
+  --color-emerald-100: oklch(0.93 0.05 110);
+  --color-emerald-200: oklch(0.85 0.08 110);
+  --color-emerald-300: oklch(0.74 0.1 110);
+  --color-emerald-400: oklch(0.58 0.1 110);
+  --color-emerald-500: oklch(0.48 0.08 110);
+  --color-emerald-600: oklch(0.4 0.07 110);
+  --color-emerald-700: oklch(0.32 0.06 110);
+  --color-emerald-800: oklch(0.25 0.05 110);
+  --color-emerald-900: oklch(0.18 0.04 110);
+  --color-emerald-950: oklch(0.12 0.03 110);
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  background: var(--color-background);
+  overflow-x: clip;
+}
+
+body {
+  min-height: 100vh;
+  font-family: var(--font-body), system-ui, sans-serif;
+  background: transparent;
+  color: var(--color-foreground);
+  font-size: 14px;
+  line-height: 1.55;
+  font-weight: 400;
+  overflow-x: clip;
+}
+
+::selection {
+  background: oklch(0.72 0.18 50 / 0.25);
+  color: var(--color-foreground);
+}
+
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display), var(--font-body), system-ui, sans-serif;
+    letter-spacing: -0.02em;
+    font-weight: 600;
+    color: var(--color-foreground);
+  }
+
+  input,
+  select,
+  textarea,
+  button {
+    font: inherit;
+  }
+}
+
+@layer components {
+  .dashboard-panel {
+    @apply min-w-0 rounded-2xl border border-border bg-card shadow-[0_1px_2px_rgba(20,20,15,0.04),0_8px_24px_-12px_rgba(20,20,15,0.08)] backdrop-blur-xl;
+  }
+
+  .dashboard-panel-soft {
+    @apply min-w-0 rounded-2xl border border-border/60 bg-muted/60 backdrop-blur-xl;
+  }
+
+  .section-label {
+    @apply text-[11px] font-semibold uppercase tracking-[0.22em] text-accent;
+  }
+}
+
+
+/* Indeterminate progress bar (unknown total, e.g. while collecting) */
+@keyframes progress-indeterminate {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(250%); }
+}
+.progress-indeterminate {
+  animation: progress-indeterminate 1.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .progress-indeterminate { animation: none; transform: none; width: 100% !important; opacity: 0.5; }
+}
