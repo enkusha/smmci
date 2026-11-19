@@ -60,7 +60,7 @@ npm-debug.log*
 Thumbs.db
 
 # Model caches (large)
-models/
+/models/
 *.pt
 *.pth
 *.h5
@@ -77,3 +77,6 @@ models/
 frontend/.next/
 frontend/test-results/
 frontend/playwright-report/
+
+# Local deployment secrets
+*.secret.txt
