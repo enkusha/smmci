@@ -234,6 +234,10 @@ export const translations: Record<string, Dictionary> = {
     alreadyHaveAccount: { en: "Already have an account? ", am: "በፊት መለያ አለዎት? " },
     signInLink: { en: "Sign in", am: "ይግቡ" }
   },
+  theme: {
+    darkMode: { en: "Switch to dark theme", am: "ወደ ጨለማ ገጽታ ቀይር" },
+    lightMode: { en: "Switch to light theme", am: "ወደ ብሩህ ገጽታ ቀይር" }
+  },
   legal: {
     privacyPolicy: { en: "Privacy Policy", am: "የግላዊነት ፖሊሲ" },
     termsOfService: { en: "Terms of Service", am: "የአገልግሎት ውል" },

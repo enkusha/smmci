@@ -1,5 +1,6 @@
 ﻿"use client"
 
+import { ThemeToggle } from '@/components/theme-toggle'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
@@ -49,7 +50,8 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen bg-slate-950">
       {/* Top Floating Header with Language Switcher */}
-      <header className="absolute top-0 left-0 right-0 z-50 flex justify-end p-6 max-w-7xl mx-auto">
+      <header className="absolute top-0 left-0 right-0 z-50 flex justify-end gap-2 p-6 max-w-7xl mx-auto">
+        <ThemeToggle />
         <button
           type="button"
           onClick={() => setLanguage(language === "en" ? "am" : "en")}

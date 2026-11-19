@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import { ThemeToggle } from "@/components/theme-toggle";
 import { useState, useRef, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -385,7 +386,7 @@ export function MonitoringShell({
           <Link
             href="/sources"
             className="hidden items-center gap-3 rounded-full px-3 py-1 text-emerald-700 shadow-sm border border-emerald-100 sm:inline-flex"
-            style={{ backgroundColor: "#ffffff", boxShadow: "0 1px 2px rgba(0,0,0,0.06)" }}
+            style={{ backgroundColor: "var(--color-card)", boxShadow: "0 1px 2px rgba(0,0,0,0.06)" }}
             title={pipelineBusy || isWaiting ? undefined : t("upToDate", "nav")}
           >
             <div className="relative h-2.5 w-2.5">
@@ -428,6 +429,7 @@ export function MonitoringShell({
           </form>
 
           {/* Language Switcher */}
+          <ThemeToggle compact />
           <button
             type="button"
             onClick={() => setLanguage(language === "en" ? "am" : "en")}

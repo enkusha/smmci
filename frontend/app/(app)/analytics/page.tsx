@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import { useChartColors } from '@/lib/chart-theme'
 import { useCallback, useEffect, useState } from "react";
 import {
   Activity,
@@ -41,6 +42,7 @@ const dateRangeOptions = ["24h", "7d", "30d", "90d"];
 const platformOptions = ["all", "youtube"];
 
 export default function AnalyticsPage() {
+  const chart = useChartColors()
   const {
     activeWorkspace,
     isLoading: workspaceLoading,
@@ -540,26 +542,26 @@ export default function AnalyticsPage() {
                   data={sourceChartData}
                   margin={{ top: 16, right: 18, bottom: 8, left: 0 }}
                 >
-                  <CartesianGrid stroke="rgba(20, 20, 15, 0.08)" vertical={false} />
+                  <CartesianGrid stroke={chart.grid} vertical={false} />
                   <XAxis
                     dataKey="source"
                     axisLine={false}
                     tickLine={false}
-                    tick={{ fill: "#6b6f5f", fontSize: 12 }}
+                    tick={{ fill: chart.axis, fontSize: 12 }}
                   />
                   <YAxis
                     axisLine={false}
                     tickLine={false}
-                    tick={{ fill: "#6b6f5f", fontSize: 12 }}
+                    tick={{ fill: chart.axis, fontSize: 12 }}
                     allowDecimals={false}
                   />
                   <Tooltip
                     cursor={{ fill: "rgba(249, 115, 22, 0.10)" }}
                     contentStyle={{
-                      background: "#ffffff",
-                      border: "1px solid rgba(20, 20, 15, 0.12)",
+                      background: chart.tooltipBg,
+                      border: `1px solid ${chart.tooltipBorder}`,
                       borderRadius: 12,
-                      color: "#1a1f0f",
+                      color: chart.text,
                     }}
                     formatter={(value, name) => [
                       Number(value).toLocaleString(),
@@ -572,7 +574,7 @@ export default function AnalyticsPage() {
                     labelStyle={{ color: "#e97316" }}
                   />
                   <Bar dataKey="comments" fill="#e97316" radius={[8, 8, 0, 0]} />
-                  <Bar dataKey="analyzed" fill="#5f6b2c" radius={[8, 8, 0, 0]} />
+                  <Bar dataKey="analyzed" fill={chart.olive} radius={[8, 8, 0, 0]} />
                   <Bar dataKey="negative" fill="#dc2626" radius={[8, 8, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
@@ -732,29 +734,29 @@ export default function AnalyticsPage() {
                       margin={{ top: 18, right: 18, bottom: 8, left: 0 }}
                     >
                       <CartesianGrid
-                        stroke="rgba(20, 20, 15, 0.08)"
+                        stroke={chart.grid}
                         vertical={false}
                       />
                       <XAxis
                         dataKey="label"
                         axisLine={false}
                         tickLine={false}
-                        tick={{ fill: "#6b6f5f", fontSize: 12 }}
+                        tick={{ fill: chart.axis, fontSize: 12 }}
                       />
                       <YAxis
                         axisLine={false}
                         tickLine={false}
-                        tick={{ fill: "#6b6f5f", fontSize: 12 }}
+                        tick={{ fill: chart.axis, fontSize: 12 }}
                         width={52}
                         allowDecimals={false}
                       />
                       <Tooltip
                         cursor={{ stroke: "rgba(249, 115, 22, 0.22)" }}
                         contentStyle={{
-                          background: "#ffffff",
-                          border: "1px solid rgba(20, 20, 15, 0.12)",
+                          background: chart.tooltipBg,
+                          border: `1px solid ${chart.tooltipBorder}`,
                           borderRadius: 12,
-                          color: "#1a1f0f",
+                          color: chart.text,
                         }}
                         formatter={(value) => [
                           Number(value).toLocaleString(),
@@ -767,7 +769,7 @@ export default function AnalyticsPage() {
                         dataKey="comments"
                         stroke="#e97316"
                         strokeWidth={3}
-                        dot={{ r: 4, fill: "#ffffff", stroke: "#e97316", strokeWidth: 2 }}
+                        dot={{ r: 4, fill: chart.tooltipBg, stroke: "#e97316", strokeWidth: 2 }}
                         activeDot={{ r: 6, fill: "#e97316" }}
                       />
                     </LineChart>
@@ -794,7 +796,7 @@ export default function AnalyticsPage() {
                         margin={{ top: 8, right: 24, bottom: 8, left: 12 }}
                       >
                         <CartesianGrid
-                          stroke="rgba(20, 20, 15, 0.08)"
+                          stroke={chart.grid}
                           horizontal={false}
                         />
                         <XAxis
@@ -802,7 +804,7 @@ export default function AnalyticsPage() {
                           domain={[0, 100]}
                           axisLine={false}
                           tickLine={false}
-                          tick={{ fill: "#6b6f5f", fontSize: 12 }}
+                          tick={{ fill: chart.axis, fontSize: 12 }}
                           tickFormatter={(value) => `${value}%`}
                         />
                         <YAxis
@@ -810,16 +812,16 @@ export default function AnalyticsPage() {
                           dataKey="label"
                           axisLine={false}
                           tickLine={false}
-                          tick={{ fill: "#3a3d2f", fontSize: 12 }}
+                          tick={{ fill: chart.axisStrong, fontSize: 12 }}
                           width={78}
                         />
                         <Tooltip
                           cursor={{ fill: "rgba(249, 115, 22, 0.10)" }}
                           contentStyle={{
-                            background: "#ffffff",
-                            border: "1px solid rgba(20, 20, 15, 0.12)",
+                            background: chart.tooltipBg,
+                            border: `1px solid ${chart.tooltipBorder}`,
                             borderRadius: 12,
-                            color: "#1a1f0f",
+                            color: chart.text,
                           }}
                           formatter={(value) => [`${value}%`, t("share", "analytics")]}
                           labelStyle={{ color: "#e97316" }}
@@ -854,7 +856,7 @@ export default function AnalyticsPage() {
                     margin={{ top: 8, right: 20, bottom: 8, left: 12 }}
                   >
                     <CartesianGrid
-                      stroke="rgba(20, 20, 15, 0.08)"
+                      stroke={chart.grid}
                       horizontal={false}
                     />
                     <XAxis
@@ -862,7 +864,7 @@ export default function AnalyticsPage() {
                       domain={[0, 100]}
                       axisLine={false}
                       tickLine={false}
-                      tick={{ fill: "#6b6f5f", fontSize: 12 }}
+                      tick={{ fill: chart.axis, fontSize: 12 }}
                       tickFormatter={(value) => `${value}%`}
                     />
                     <YAxis
@@ -871,16 +873,16 @@ export default function AnalyticsPage() {
                       interval={0}
                       axisLine={false}
                       tickLine={false}
-                      tick={{ fill: "#3a3d2f", fontSize: 12 }}
+                      tick={{ fill: chart.axisStrong, fontSize: 12 }}
                       width={96}
                     />
                     <Tooltip
                       cursor={{ fill: "rgba(249, 115, 22, 0.10)" }}
                       contentStyle={{
-                        background: "#ffffff",
-                        border: "1px solid rgba(20, 20, 15, 0.12)",
+                        background: chart.tooltipBg,
+                        border: `1px solid ${chart.tooltipBorder}`,
                         borderRadius: 12,
-                        color: "#1a1f0f",
+                        color: chart.text,
                       }}
                       formatter={(value, name) => [
                         `${value}%`,
@@ -890,7 +892,7 @@ export default function AnalyticsPage() {
                     />
                     <Bar
                       dataKey="positive"
-                      fill="#5f6b2c"
+                      fill={chart.olive}
                       radius={[0, 8, 8, 0]}
                       maxBarSize={22}
                     />
@@ -1041,14 +1043,14 @@ export default function AnalyticsPage() {
                       margin={{ top: 8, right: 20, bottom: 8, left: 18 }}
                     >
                       <CartesianGrid
-                        stroke="rgba(20, 20, 15, 0.08)"
+                        stroke={chart.grid}
                         horizontal={false}
                       />
                       <XAxis
                         type="number"
                         axisLine={false}
                         tickLine={false}
-                        tick={{ fill: "#6b6f5f", fontSize: 12 }}
+                        tick={{ fill: chart.axis, fontSize: 12 }}
                         tickFormatter={(value) => `${value}%`}
                       />
                       <YAxis
@@ -1057,16 +1059,16 @@ export default function AnalyticsPage() {
                         interval={0}
                         axisLine={false}
                         tickLine={false}
-                        tick={{ fill: "#3a3d2f", fontSize: 12 }}
+                        tick={{ fill: chart.axisStrong, fontSize: 12 }}
                         width={130}
                       />
                       <Tooltip
                         cursor={{ fill: "rgba(128, 140, 68, 0.12)" }}
                         contentStyle={{
-                          background: "#ffffff",
-                          border: "1px solid rgba(20, 20, 15, 0.12)",
+                          background: chart.tooltipBg,
+                          border: `1px solid ${chart.tooltipBorder}`,
                           borderRadius: 12,
-                          color: "#1a1f0f",
+                          color: chart.text,
                         }}
                         formatter={(value, name) => [
                           name === "share"

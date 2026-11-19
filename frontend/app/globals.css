@@ -79,6 +79,79 @@
 
 :root {
   color-scheme: light;
+  --panel-shadow: 0 1px 2px rgba(20, 20, 15, 0.04), 0 8px 24px -12px rgba(20, 20, 15, 0.08);
+}
+
+/*
+  Dark theme. Same strategy as the light theme above: the components keep their
+  class names, only the tokens change. Selected with <html data-theme="dark">
+  (set by contexts/ThemeContext.tsx and the no-flash script in app/layout.tsx).
+*/
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-background: oklch(0.17 0.012 95);
+  --color-foreground: oklch(0.94 0.008 95);
+  --color-card: oklch(0.215 0.014 95);
+  --color-card-foreground: oklch(0.94 0.008 95);
+  --color-popover: oklch(0.23 0.014 95);
+  --color-popover-foreground: oklch(0.94 0.008 95);
+  --color-primary: oklch(0.7 0.1 110);
+  --color-primary-foreground: oklch(0.16 0.012 95);
+  --color-secondary: oklch(0.27 0.016 95);
+  --color-secondary-foreground: oklch(0.9 0.01 95);
+  --color-muted: oklch(0.245 0.014 95);
+  --color-muted-foreground: oklch(0.7 0.015 95);
+  --color-border: oklch(0.32 0.016 95);
+  --color-input: oklch(0.29 0.016 95);
+
+  /* "white" is the text colour in this codebase */
+  --color-white: oklch(0.94 0.008 95);
+
+  /* slate: 50-500 are text shades, 600-950 are surfaces */
+  --color-slate-50: oklch(0.97 0.006 95);
+  --color-slate-100: oklch(0.93 0.008 95);
+  --color-slate-200: oklch(0.88 0.01 95);
+  --color-slate-300: oklch(0.8 0.012 95);
+  --color-slate-400: oklch(0.72 0.014 95);
+  --color-slate-500: oklch(0.62 0.014 95);
+  --color-slate-600: oklch(0.42 0.014 95);
+  --color-slate-700: oklch(0.34 0.014 95);
+  --color-slate-800: oklch(0.27 0.014 95);
+  --color-slate-900: oklch(0.215 0.014 95);
+  --color-slate-950: oklch(0.17 0.012 95);
+
+  /* orange accent: dark shades are used for text, so lighten them */
+  --color-cyan-700: oklch(0.8 0.14 55);
+  --color-cyan-800: oklch(0.85 0.11 58);
+  --color-cyan-900: oklch(0.9 0.08 60);
+  --color-cyan-950: oklch(0.94 0.05 60);
+
+  /* pale tints are used as badge backgrounds/borders: make them dark tints */
+  --color-cyan-50: oklch(0.26 0.05 50);
+  --color-cyan-100: oklch(0.32 0.08 50);
+  --color-cyan-200: oklch(0.42 0.11 52);
+  --color-emerald-50: oklch(0.25 0.035 110);
+  --color-emerald-100: oklch(0.31 0.05 110);
+  --color-emerald-200: oklch(0.4 0.07 110);
+
+  /* olive */
+  --color-emerald-400: oklch(0.72 0.11 110);
+  --color-emerald-500: oklch(0.66 0.1 110);
+  --color-emerald-600: oklch(0.74 0.1 110);
+  --color-emerald-700: oklch(0.82 0.09 110);
+  --color-emerald-800: oklch(0.87 0.07 110);
+  --color-emerald-900: oklch(0.91 0.05 110);
+
+  /* status text colours, readable on dark surfaces */
+  --color-rose-600: oklch(0.74 0.15 15);
+  --color-rose-700: oklch(0.8 0.12 15);
+  --color-red-700: oklch(0.78 0.14 25);
+  --color-amber-700: oklch(0.84 0.13 80);
+  --color-sky-700: oklch(0.8 0.1 235);
+  --color-amber-100: oklch(0.32 0.06 80);
+
+  --panel-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px -12px rgba(0, 0, 0, 0.5);
 }
 
 html {
@@ -123,7 +196,7 @@ body {
 
 @layer components {
   .dashboard-panel {
-    @apply min-w-0 rounded-2xl border border-border bg-card shadow-[0_1px_2px_rgba(20,20,15,0.04),0_8px_24px_-12px_rgba(20,20,15,0.08)] backdrop-blur-xl;
+    @apply min-w-0 rounded-2xl border border-border bg-card shadow-[var(--panel-shadow)] backdrop-blur-xl;
   }
 
   .dashboard-panel-soft {

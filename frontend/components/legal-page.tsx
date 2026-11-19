@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { ThemeToggle } from '@/components/theme-toggle'
 import { Sparkles } from '@/components/ui/icons'
 import { LEGAL } from '@/lib/legal'
 
@@ -14,9 +15,10 @@ export function LegalPage({ title, intro, children }: { title: string; intro: st
             </span>
             <span className="text-lg font-semibold text-white">Social Media Monitoring</span>
           </Link>
-          <nav className="flex gap-4 text-sm">
+          <nav className="flex items-center gap-4 text-sm">
             <Link href="/privacy" className="text-slate-400 hover:text-white">Privacy</Link>
             <Link href="/terms" className="text-slate-400 hover:text-white">Terms</Link>
+            <ThemeToggle compact />
           </nav>
         </header>
 

@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import { useChartColors } from '@/lib/chart-theme'
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
@@ -98,6 +99,7 @@ function ExpandableText({
 }
 
 export default function DashboardPage() {
+  const chart = useChartColors()
   const {
     activeWorkspace,
     isLoading: workspaceLoading,
@@ -436,29 +438,29 @@ export default function DashboardPage() {
                   margin={{ top: 18, right: 12, bottom: 8, left: 0 }}
                 >
                   <CartesianGrid
-                    stroke="rgba(20, 20, 15, 0.08)"
+                    stroke={chart.grid}
                     vertical={false}
                   />
                   <XAxis
                     dataKey="day"
                     axisLine={false}
                     tickLine={false}
-                    tick={{ fill: "#6b6f5f", fontSize: 12 }}
+                    tick={{ fill: chart.axis, fontSize: 12 }}
                   />
                   <YAxis
                     axisLine={false}
                     tickLine={false}
-                    tick={{ fill: "#6b6f5f", fontSize: 12 }}
+                    tick={{ fill: chart.axis, fontSize: 12 }}
                     width={52}
                     allowDecimals={false}
                   />
                   <Tooltip
                     cursor={{ fill: "rgba(249, 115, 22, 0.10)" }}
                     contentStyle={{
-                      background: "#ffffff",
-                      border: "1px solid rgba(20, 20, 15, 0.12)",
+                      background: chart.tooltipBg,
+                      border: `1px solid ${chart.tooltipBorder}`,
                       borderRadius: 12,
-                      color: "#1a1f0f",
+                      color: chart.text,
                     }}
                     formatter={(value) => [
                       Number(value).toLocaleString(),
@@ -616,16 +618,16 @@ export default function DashboardPage() {
                         <XAxis hide type="number" />
                         <YAxis hide type="category" dataKey="name" />
                         <Tooltip
-                          cursor={{ fill: "rgba(20, 20, 15, 0.06)" }}
+                          cursor={{ fill: chart.cursor }}
                           contentStyle={{
-                            background: "#ffffff",
-                            border: "1px solid rgba(20, 20, 15, 0.12)",
+                            background: chart.tooltipBg,
+                            border: `1px solid ${chart.tooltipBorder}`,
                             borderRadius: 12,
-                            color: "#1a1f0f",
+                            color: chart.text,
                           }}
                         />
-                        <Bar dataKey="positive" stackId="sentiment" fill="#7a8a3a" radius={[6, 0, 0, 6]} />
-                        <Bar dataKey="neutral" stackId="sentiment" fill="#9a9e88" />
+                        <Bar dataKey="positive" stackId="sentiment" fill={chart.positive} radius={[6, 0, 0, 6]} />
+                        <Bar dataKey="neutral" stackId="sentiment" fill={chart.neutral} />
                         <Bar dataKey="negative" stackId="sentiment" fill="#dc2626" radius={[0, 6, 6, 0]} />
                       </BarChart>
                     </ResponsiveContainer>

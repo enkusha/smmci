@@ -51,6 +51,8 @@ import {
   MegaphoneIcon,
   PlayCircleIcon,
   LanguageIcon,
+  SunIcon,
+  MoonIcon,
   PlayIcon,
   PlusIcon,
   PresentationChartLineIcon,
@@ -151,6 +153,8 @@ export const Save = adapt(CheckIcon)
 export const Play = adapt(PlayIcon)
 export const PlayCircle = adapt(PlayCircleIcon)
 export const Languages = adapt(LanguageIcon)
+export const Sun = adapt(SunIcon)
+export const Moon = adapt(MoonIcon)
 export const Link2 = adapt(LinkIcon)
 export const Tag = adapt(TagIcon)
 export const Target = adapt(ViewfinderCircleIcon)

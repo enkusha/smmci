@@ -1,5 +1,6 @@
 ﻿"use client"
 
+import { ThemeToggle } from '@/components/theme-toggle'
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -76,7 +77,8 @@ export default function SignupPage() {
   return (
     <div className="flex min-h-[80vh] items-center justify-center px-4 py-12 relative">
       {/* Top Floating Header with Language Switcher */}
-      <header className="absolute top-0 left-0 right-0 z-50 flex justify-end p-6 max-w-7xl mx-auto">
+      <header className="absolute top-0 left-0 right-0 z-50 flex justify-end gap-2 p-6 max-w-7xl mx-auto">
+        <ThemeToggle />
         <button
           type="button"
           onClick={() => setLanguage(language === "en" ? "am" : "en")}

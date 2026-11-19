@@ -1,5 +1,6 @@
 "use client"
 
+import { ThemeToggle } from '@/components/theme-toggle'
 import { useState } from 'react'
 import { Eye, EyeOff, Globe2, Sparkles } from '@/components/ui/icons'
 import { PasswordStrength } from '@/components/password-strength'
@@ -18,7 +19,8 @@ export function AuthCard({ title, subtitle, children }: { title: string; subtitl
 
   return (
     <div className="flex min-h-[70vh] items-center justify-center px-4 relative">
-      <header className="absolute top-0 left-0 right-0 z-50 flex justify-end p-6 max-w-7xl mx-auto">
+      <header className="absolute top-0 left-0 right-0 z-50 flex justify-end gap-2 p-6 max-w-7xl mx-auto">
+        <ThemeToggle />
         <button
           type="button"
           onClick={() => setLanguage(language === 'en' ? 'am' : 'en')}
