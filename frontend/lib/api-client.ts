@@ -4,7 +4,9 @@
  */
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || '/api'
-const REQUEST_TIMEOUT_MS = 15000
+// 60 s: on the free hosting plan the API and database sleep when idle, and the
+// first request after a pause can take 30-50 s while they wake up.
+const REQUEST_TIMEOUT_MS = 60000
 
 export interface ApiError extends Error {
   status: number
@@ -58,7 +60,7 @@ async function fetchWithAuth<T>(endpoint: string, options: FetchOptions = {}): P
   } catch (err) {
     const error = new Error(
       err instanceof DOMException && err.name === 'AbortError'
-        ? 'The API request timed out. Check that the backend is running and responding.'
+        ? 'The server took too long to respond. It may be waking up after a pause — please try again in a moment.'
         : 'Could not reach the API. Check that the backend is running.',
     ) as ApiError
     error.status = 0

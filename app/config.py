@@ -66,10 +66,11 @@ class Settings(BaseSettings):
     ingestion_run_text_processing: bool = False
 
     # Email delivery (verification + password reset).
-    # email_provider: "" (console in development), "console", "smtp" or "resend".
+    # email_provider: "" (console in development), "console", "smtp", "brevo" or "resend".
     email_provider: str = ""
     email_from: str = "Social Media Monitoring <noreply@example.com>"
     resend_api_key: str = ""
+    brevo_api_key: str = ""
     smtp_host: str = ""
     smtp_port: int = 587
     smtp_username: str = ""

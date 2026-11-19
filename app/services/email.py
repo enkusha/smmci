@@ -8,8 +8,13 @@ Providers, chosen with EMAIL_PROVIDER in .env:
   - "smtp"    → any SMTP server, e.g. Gmail with an app password
                 (SMTP_HOST, SMTP_PORT, SMTP_USERNAME, SMTP_PASSWORD, SMTP_USE_TLS)
   - "resend"  → Resend API (RESEND_API_KEY; requires `pip install resend`)
+  - "brevo"   → Brevo HTTPS API (BREVO_API_KEY). Use this on hosts that block
+                outgoing SMTP ports, such as Render's free plan.
 
-Sending failures are logged and never break the request that triggered them
+Emails are sent in the background: the request that triggers one (sign-up,
+forgot password) answers immediately, so a slow or unreachable mail server
+cannot time the page out, and response time does not reveal whether an
+account exists. Sending failures are logged and never break that request
 (e.g. registration still succeeds; the user can press "Resend" later).
 """
 from __future__ import annotations
@@ -25,6 +30,18 @@ from email.utils import parseaddr
 from app.config import settings
 
 logger = logging.getLogger(__name__)
+
+BREVO_SEND_URL = "https://api.brevo.com/v3/smtp/email"
+
+# Keeps background send tasks referenced until they finish (asyncio only
+# holds weak references to tasks).
+_background_sends: set[asyncio.Task] = set()
+
+
+def _send_in_background(*, to: str, subject: str, html: str) -> None:
+    task = asyncio.create_task(_send(to=to, subject=subject, html=html))
+    _background_sends.add(task)
+    task.add_done_callback(_background_sends.discard)
 
 
 async def _send(*, to: str, subject: str, html: str) -> None:
@@ -42,13 +59,16 @@ async def _send(*, to: str, subject: str, html: str) -> None:
         if provider == "resend":
             await asyncio.to_thread(_send_via_resend, to=to, subject=subject, html=html)
             return
+        if provider == "brevo":
+            await _send_via_brevo(to=to, subject=subject, html=html)
+            return
     except Exception:
         logger.exception("[Email] Failed to send '%s' to %s via %s", subject, to, provider)
         return
 
     logger.warning(
         "[Email] No email provider configured (EMAIL_PROVIDER=%r). "
-        "Set EMAIL_PROVIDER=smtp or resend. Email to %s with subject '%s' was not sent.",
+        "Set EMAIL_PROVIDER=smtp, brevo or resend. Email to %s with subject '%s' was not sent.",
         provider, to, subject,
     )
 
@@ -148,6 +168,33 @@ def _send_via_resend(*, to: str, subject: str, html: str) -> None:
     logger.info("[Email] Sent via Resend: message_id=%s to=%s", result.get("id"), to)
 
 
+async def _send_via_brevo(*, to: str, subject: str, html: str) -> None:
+    import httpx
+
+    if not settings.brevo_api_key:
+        raise ValueError("BREVO_API_KEY is not set")
+    name, address = parseaddr(settings.email_from)
+    if not address or "example.com" in address:
+        name, address = "Social Media Monitoring", settings.smtp_username
+    if not address:
+        raise ValueError("EMAIL_FROM must be the sender address verified in Brevo")
+    async with httpx.AsyncClient(timeout=20) as client:
+        response = await client.post(
+            BREVO_SEND_URL,
+            headers={"api-key": settings.brevo_api_key, "accept": "application/json"},
+            json={
+                "sender": {"name": name or "Social Media Monitoring", "email": address},
+                "to": [{"email": to}],
+                "subject": subject,
+                "htmlContent": html,
+                "textContent": _html_to_text(html),
+            },
+        )
+    if response.status_code >= 400:
+        raise RuntimeError(f"Brevo API error {response.status_code}: {response.text[:300]}")
+    logger.info("[Email] Sent via Brevo: message_id=%s to=%s", response.json().get("messageId"), to)
+
+
 def _wrap(body: str) -> str:
     return f"""
         <div style="font-family:Arial,sans-serif;font-size:15px;color:#1f2937;max-width:520px">
@@ -159,7 +206,7 @@ def _wrap(body: str) -> str:
 
 async def send_verification_email(to: str, token: str) -> None:
     verify_url = f"{settings.app_url}/auth/verify-email?token={token}"
-    await _send(
+    _send_in_background(
         to=to,
         subject="Verify your email address",
         html=_wrap(f"""
@@ -173,7 +220,7 @@ async def send_verification_email(to: str, token: str) -> None:
 
 async def send_password_reset_email(to: str, token: str) -> None:
     reset_url = f"{settings.frontend_url}/reset-password?token={token}"
-    await _send(
+    _send_in_background(
         to=to,
         subject="Reset your password",
         html=_wrap(f"""
