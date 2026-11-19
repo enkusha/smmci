@@ -25,7 +25,7 @@ def now():
 def valid_register_payload():
     return {
         "email": "test@example.com",
-        "password": "Secret123",
+        "password": "Tq7#vLm2pXw9",
         "display_name": "Test User",
     }
 
@@ -34,7 +34,7 @@ def valid_register_payload():
 def valid_login_payload():
     return {
         "email": "test@example.com",
-        "password": "Secret123",
+        "password": "Tq7#vLm2pXw9",
     }
 
 

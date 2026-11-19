@@ -30,6 +30,7 @@ from app.services.auth_repository import (
     get_user_by_email,
     get_user_by_id,
     mark_user_verified,
+    peek_password_reset_token,
     promote_configured_admins,
     update_password_hash,
 )
@@ -44,6 +45,7 @@ from app.services.session_store import (
     revoke_token,
 )
 from app.services.password import hash_password, verify_password
+from app.services.password_policy import first_problem
 from app.config import settings
 
 logger = logging.getLogger(__name__)
@@ -328,6 +330,12 @@ async def forgot_password(body: ForgotPasswordRequest) -> AuthResponse:
     summary="Reset password using token from email",
 )
 async def reset_password(body: ResetPasswordRequest) -> AuthResponse:
+    # Check the password against the user's name/email before using up the link,
+    # so a rejected password does not cost the user their reset link.
+    pending_user_id = await peek_password_reset_token(body.token)
+    if pending_user_id:
+        _reject_personal_password(body.new_password, await get_user_by_id(pending_user_id))
+
     user_id = await consume_password_reset_token(body.token)
 
     if not user_id:
@@ -374,6 +382,8 @@ async def change_password(
             detail="New password must be different from the current password.",
         )
 
+    _reject_personal_password(body.new_password, await get_user_by_id(user_id))
+
     new_hash = hash_password(body.new_password)
     await update_password_hash(user_id, new_hash)
     # Keep this session signed in; sessions on other devices are ended.
@@ -381,3 +391,12 @@ async def change_password(
 
     logger.info("[Auth] Password changed for user: %s", user_id)
     return AuthResponse(message="Password changed successfully.")
+
+
+def _reject_personal_password(password: str, user: dict | None) -> None:
+    """422 if the new password contains the user's name or email (see password_policy)."""
+    if not user:
+        return
+    problem = first_problem(password, email=user.get("email"), name=user.get("display_name"))
+    if problem:
+        raise HTTPException(status_code=422, detail=problem)

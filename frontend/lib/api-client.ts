@@ -77,7 +77,7 @@ async function fetchWithAuth<T>(endpoint: string, options: FetchOptions = {}): P
       const data = await response.json()
       if (Array.isArray(data.detail)) {
         message = data.detail
-          .map((item: { msg?: string }) => item.msg)
+          .map((item: { msg?: string }) => item.msg?.replace(/^Value error, /, ''))
           .filter(Boolean)
           .join(' ')
       } else if (typeof data.detail === 'string') {

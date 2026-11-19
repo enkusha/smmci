@@ -158,6 +158,18 @@ async def create_password_reset_token(user_id: UUID) -> str:
     return token
 
 
+async def peek_password_reset_token(token: str) -> UUID | None:
+    """User id of a valid, unused reset token, without consuming it."""
+    row = await fetchrow(
+        """
+        SELECT user_id FROM password_reset_tokens
+        WHERE token = $1 AND expires_at > NOW() AND used_at IS NULL
+        """,
+        token,
+    )
+    return row["user_id"] if row else None
+
+
 async def consume_password_reset_token(token: str) -> UUID | None:
     """
     Validate and consume a reset token.

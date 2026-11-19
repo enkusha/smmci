@@ -37,23 +37,23 @@ def make_user_public(**overrides) -> dict:
 class TestRegisterRequest:
 
     def test_valid_payload_is_accepted(self):
-        req = RegisterRequest(email="alice@example.com", password="Secret123")
+        req = RegisterRequest(email="alice@example.com", password="Tq7#vLm2pXw9")
         assert req.email == "alice@example.com"
         assert req.display_name is None
 
     def test_display_name_is_optional(self):
-        req = RegisterRequest(email="alice@example.com", password="Secret123", display_name="Alice")
+        req = RegisterRequest(email="alice@example.com", password="Tq7#vLm2pXw9", display_name="Alice")
         assert req.display_name == "Alice"
 
 
     def test_invalid_email_raises(self):
         with pytest.raises(ValidationError) as exc_info:
-            RegisterRequest(email="not-an-email", password="Secret123")
+            RegisterRequest(email="not-an-email", password="Tq7#vLm2pXw9")
         assert "email" in str(exc_info.value).lower()
 
     def test_missing_email_raises(self):
         with pytest.raises(ValidationError):
-            RegisterRequest(password="Secret123")
+            RegisterRequest(password="Tq7#vLm2pXw9")
 
     def test_missing_password_raises(self):
         with pytest.raises(ValidationError):
@@ -77,9 +77,9 @@ class TestRegisterRequest:
         assert "digit" in str(exc_info.value)
 
     def test_password_boundary_exactly_8_chars(self):
-        """8 characters with upper + digit should pass."""
-        req = RegisterRequest(email="a@b.com", password="Secret1!")
-        assert req.password == "Secret1!"
+        """8 characters meeting every rule should pass."""
+        req = RegisterRequest(email="a@b.com", password="Kx7#mPq2")
+        assert req.password == "Kx7#mPq2"
 
     def test_password_boundary_7_chars_fails(self):
         with pytest.raises(ValidationError):
@@ -101,7 +101,7 @@ class TestLoginRequest:
 
     def test_missing_email_raises(self):
         with pytest.raises(ValidationError):
-            LoginRequest(password="Secret123")
+            LoginRequest(password="Tq7#vLm2pXw9")
 
     def test_missing_password_raises(self):
         with pytest.raises(ValidationError):
@@ -130,7 +130,7 @@ class TestForgotPasswordRequest:
 class TestResetPasswordRequest:
 
     def test_valid_reset(self):
-        req = ResetPasswordRequest(token="abc123token", new_password="NewPass1")
+        req = ResetPasswordRequest(token="abc123token", new_password="Rk4!zHn8sYc3")
         assert req.token == "abc123token"
 
     def test_weak_new_password_raises(self):
@@ -139,7 +139,7 @@ class TestResetPasswordRequest:
 
     def test_missing_token_raises(self):
         with pytest.raises(ValidationError):
-            ResetPasswordRequest(new_password="NewPass1")
+            ResetPasswordRequest(new_password="Rk4!zHn8sYc3")
 
     def test_password_no_uppercase_raises(self):
         with pytest.raises(ValidationError) as exc_info:
@@ -170,8 +170,8 @@ class TestVerifyEmailRequest:
 class TestChangePasswordRequest:
 
     def test_valid_change(self):
-        req = ChangePasswordRequest(current_password="OldPass1", new_password="NewPass1")
-        assert req.new_password == "NewPass1"
+        req = ChangePasswordRequest(current_password="OldPass1", new_password="Rk4!zHn8sYc3")
+        assert req.new_password == "Rk4!zHn8sYc3"
 
     def test_new_password_weak_raises(self):
         with pytest.raises(ValidationError):
@@ -179,12 +179,12 @@ class TestChangePasswordRequest:
 
     def test_current_password_has_no_strength_validation(self):
         """Current password is verified against DB, not re-validated."""
-        req = ChangePasswordRequest(current_password="weak", new_password="NewPass1")
+        req = ChangePasswordRequest(current_password="weak", new_password="Rk4!zHn8sYc3")
         assert req.current_password == "weak"
 
     def test_missing_current_password_raises(self):
         with pytest.raises(ValidationError):
-            ChangePasswordRequest(new_password="NewPass1")
+            ChangePasswordRequest(new_password="Rk4!zHn8sYc3")
 
     def test_missing_new_password_raises(self):
         with pytest.raises(ValidationError):

@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>SMMCI Deployment Guide</title>
+<style>
+@page { size: A4; margin: 16mm 16mm 15mm 16mm; }
+* { box-sizing: border-box; }
+body { font-family: "Helvetica Neue", Arial, sans-serif; font-size: 10pt; color: #1b1f24; line-height: 1.38; margin: 0; }
+header { border-bottom: 3px solid #1F3864; padding-bottom: 7px; margin-bottom: 12px; }
+h1 { font-size: 20pt; margin: 0; color: #1F3864; }
+.sub { color: #555; font-size: 9.5pt; margin-top: 3px; }
+h2 { font-size: 13pt; color: #1F3864; margin: 16px 0 6px; padding-bottom: 2px; border-bottom: 1px solid #c9d3e6; page-break-after: avoid; }
+h3 { font-size: 11pt; color: #1F3864; margin: 11px 0 4px; page-break-after: avoid; }
+p { margin: 3px 0 6px; }
+table { width: 100%; border-collapse: collapse; margin: 4px 0 8px; page-break-inside: avoid; }
+th { background: #1F3864; color: #fff; text-align: left; font-weight: 600; padding: 5px 7px; font-size: 9.4pt; }
+td { border-bottom: 1px solid #dfe4ec; padding: 4px 7px; vertical-align: top; font-size: 9.4pt; }
+tr:nth-child(even) td { background: #f5f7fb; }
+code, .mono { font-family: Menlo, Consolas, monospace; font-size: 8.6pt; background: #eef1f6; padding: 0 3px; border-radius: 3px; }
+pre { font-family: Menlo, Consolas, monospace; font-size: 8.4pt; background: #f3f5f9; border: 1px solid #dfe4ec; border-radius: 4px; padding: 6px 9px; margin: 4px 0 8px; white-space: pre-wrap; page-break-inside: avoid; }
+ol, ul { margin: 3px 0 6px 20px; padding: 0; } li { margin: 2px 0; }
+.box { border: 1px solid #e3c66a; background: #fffaea; border-radius: 4px; padding: 7px 10px; margin: 6px 0 8px; page-break-inside: avoid; }
+.ok { border-color: #9cd3a9; background: #f0faf2; }
+.note { border-color: #c9d3e6; background: #f6f8fc; }
+.pass { color: #1a7f37; font-weight: 700; }
+.todo { color: #8a6d00; font-weight: 700; }
+.pb { page-break-before: always; }
+.keep { page-break-inside: avoid; }
+.foot { margin-top: 14px; font-size: 8.5pt; color: #777; border-top: 1px solid #ddd; padding-top: 4px; }
+.cards { display: flex; gap: 8px; margin: 6px 0 8px; }
+.card { flex: 1; border: 1px solid #c9d3e6; border-left: 4px solid #1F3864; border-radius: 4px; padding: 6px 9px; background: #f8faff; font-size: 9.2pt; }
+.card b { display: block; color: #1F3864; font-size: 10pt; margin-bottom: 1px; }
+figure { margin: 6px 0 4px; text-align: center; page-break-inside: avoid; }
+figcaption { font-size: 8.8pt; color: #555; margin-top: 3px; }
+</style></head>
+<body>
+
+<header>
+  <h1>SMMCI Deployment Guide</h1>
+  <div class="sub">Social Media Monitoring and Comment Intelligence &middot; HiLCoE Senior Project 2026 &middot; Online deployment on free hosting plans &middot; Version 1.0, 19 November 2026</div>
+</header>
+
+<h2>1. Summary</h2>
+<p>SMMCI is online and reachable from any browser. The system is split across five free services. Each service runs the part it is suited for, and none of them needs a paid plan. The fine-tuned AfroXLMR sentiment model needs more memory than any free server offers, so the AI analysis worker runs on a team member's computer. It connects to the same online database as the rest of the system.</p>
+
+<div class="cards">
+  <div class="card"><b>Website</b><span class="mono">https://smmci.vercel.app</span><br>Next.js frontend on Vercel</div>
+  <div class="card"><b>API</b><span class="mono">https://smmci-api.onrender.com</span><br>FastAPI backend on Render</div>
+  <div class="card"><b>Health check</b><span class="mono">smmci.vercel.app/api/health</span><br>Returns <code>"status":"ok","db":"connected"</code></div>
+</div>
+
+<h2>2. Deployment architecture</h2>
+<figure>
+<svg viewBox="0 0 720 330" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica Neue, Arial, sans-serif" font-size="11">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#44546a"/></marker>
+  </defs>
+  <style>
+    .bx{fill:#f5f8ff;stroke:#1F3864;stroke-width:1.4;rx:6}
+    .ext{fill:#fff8e6;stroke:#b58900;stroke-width:1.2}
+    .loc{fill:#eefaf0;stroke:#1a7f37;stroke-width:1.4}
+    .t{font-weight:700;fill:#1F3864;font-size:12px}
+    .s{fill:#444;font-size:10px}
+    .ln{stroke:#44546a;stroke-width:1.3;fill:none;marker-end:url(#a)}
+    .dl{stroke:#44546a;stroke-width:1.2;fill:none;stroke-dasharray:4 3;marker-end:url(#a)}
+    .lb{fill:#1b1f24;font-size:9.5px}
+  </style>
+  <!-- Browser -->
+  <rect class="bx" x="10" y="135" width="110" height="60" rx="6"/>
+  <text class="t" x="65" y="160" text-anchor="middle">User's browser</text>
+  <text class="s" x="65" y="176" text-anchor="middle">any device</text>
+  <!-- Vercel -->
+  <rect class="bx" x="165" y="125" width="140" height="80" rx="6"/>
+  <text class="t" x="235" y="150" text-anchor="middle">Vercel</text>
+  <text class="s" x="235" y="166" text-anchor="middle">Next.js website</text>
+  <text class="s" x="235" y="180" text-anchor="middle">/api/* forwarded to the API</text>
+  <text class="s" x="235" y="194" text-anchor="middle">(BACKEND_URL)</text>
+  <!-- Render -->
+  <rect class="bx" x="350" y="125" width="150" height="80" rx="6"/>
+  <text class="t" x="425" y="150" text-anchor="middle">Render</text>
+  <text class="s" x="425" y="166" text-anchor="middle">FastAPI API, free plan</text>
+  <text class="s" x="425" y="180" text-anchor="middle">auth, sessions, sources,</text>
+  <text class="s" x="425" y="194" text-anchor="middle">comment collection</text>
+  <!-- Neon -->
+  <rect class="bx" x="565" y="125" width="145" height="80" rx="6"/>
+  <text class="t" x="637" y="150" text-anchor="middle">Neon</text>
+  <text class="s" x="637" y="166" text-anchor="middle">PostgreSQL 17</text>
+  <text class="s" x="637" y="180" text-anchor="middle">users, sources, comments,</text>
+  <text class="s" x="637" y="194" text-anchor="middle">sentiment &amp; aspect results</text>
+  <!-- YouTube -->
+  <rect class="ext" x="350" y="20" width="150" height="50" rx="6"/>
+  <text class="t" x="425" y="41" text-anchor="middle">YouTube Data API</text>
+  <text class="s" x="425" y="57" text-anchor="middle">videos and comments</text>
+  <!-- Brevo -->
+  <rect class="ext" x="165" y="20" width="140" height="50" rx="6"/>
+  <text class="t" x="235" y="41" text-anchor="middle">Brevo</text>
+  <text class="s" x="235" y="57" text-anchor="middle">email over HTTPS</text>
+  <!-- Worker -->
+  <rect class="loc" x="545" y="255" width="165" height="62" rx="6"/>
+  <text class="t" x="627" y="277" text-anchor="middle" fill="#1a7f37">AI analysis worker</text>
+  <text class="s" x="627" y="292" text-anchor="middle">team computer (Mac, MPS)</text>
+  <text class="s" x="627" y="306" text-anchor="middle">fine-tuned AfroXLMR model</text>
+  <!-- HF -->
+  <rect class="ext" x="350" y="262" width="150" height="50" rx="6"/>
+  <text class="t" x="425" y="283" text-anchor="middle">Hugging Face Hub</text>
+  <text class="s" x="425" y="299" text-anchor="middle">private model copy</text>
+  <!-- GitHub -->
+  <rect class="ext" x="10" y="262" width="150" height="50" rx="6"/>
+  <text class="t" x="85" y="283" text-anchor="middle">GitHub (private)</text>
+  <text class="s" x="85" y="299" text-anchor="middle">source code</text>
+  <!-- arrows -->
+  <path class="ln" d="M120 165 L163 165"/>
+  <text class="lb" x="124" y="158">HTTPS</text>
+  <path class="ln" d="M305 165 L348 165"/>
+  <text class="lb" x="309" y="158">HTTPS</text>
+  <path class="ln" d="M500 165 L563 165"/>
+  <text class="lb" x="508" y="158">SQL / TLS</text>
+  <path class="ln" d="M425 125 L425 72"/>
+  <text class="lb" x="430" y="104">collect</text>
+  <path class="ln" d="M370 125 L280 72"/>
+  <text class="lb" x="322" y="110" text-anchor="end">reset / verify mail</text>
+  <path class="ln" d="M627 255 L627 207"/>
+  <text class="lb" x="632" y="236">read new comments,</text>
+  <text class="lb" x="632" y="247">write results</text>
+  <path class="dl" d="M502 287 L543 287"/>
+  <text class="lb" x="503" y="280">model</text>
+  <path class="dl" d="M120 262 L210 207"/>
+  <path class="dl" d="M150 262 L380 207"/>
+  <text class="lb" x="262" y="254">push &#8594; auto-deploy</text>
+</svg>
+<figcaption>Figure 1. Online deployment of SMMCI (dashed lines: deployment-time and model-download paths).</figcaption>
+</figure>
+
+<p>The browser only talks to the website address. Every API call goes to <code>/api/&hellip;</code> on <span class="mono">smmci.vercel.app</span>, and Vercel forwards it to Render. As a result, the session cookie belongs to the website's own domain, so browsers do not block it as a third-party cookie.</p>
+
+<h2>3. Services and plans</h2>
+<table>
+<tr><th style="width:17%">Service</th><th style="width:25%">Role</th><th style="width:20%">Plan</th><th>Free-plan limits that matter</th></tr>
+<tr><td><b>GitHub</b></td><td>Source code; triggers deployments</td><td>Free, private repository</td><td>Files over 100 MB are rejected, so the models are not stored here</td></tr>
+<tr><td><b>Neon</b></td><td>PostgreSQL database</td><td>Free</td><td>Compute pauses after ~5 min idle and resumes in a few seconds</td></tr>
+<tr><td><b>Render</b></td><td>FastAPI backend (API)</td><td>Free web service</td><td>512 MB RAM; sleeps after 15 min idle (30&ndash;50 s wake-up); outgoing SMTP ports blocked; 750 instance-hours/month per workspace</td></tr>
+<tr><td><b>Vercel</b></td><td>Next.js frontend</td><td>Hobby (free)</td><td>Branch and preview addresses are protected; the public address is the production domain</td></tr>
+<tr><td><b>Brevo</b></td><td>Verification and password-reset email</td><td>Free</td><td>300 emails/day; a Gmail sender may land in spam</td></tr>
+<tr><td><b>Hugging Face Hub</b></td><td>Private copy of the fine-tuned model</td><td>Free</td><td>Docker Spaces now need a paid PRO account, so they are not used to run the model</td></tr>
+</table>
+
+<h2>4. What runs where, and why</h2>
+<table>
+<tr><th style="width:28%">Component</th><th style="width:22%">Runs on</th><th>Reason</th></tr>
+<tr><td>Website (Next.js)</td><td>Vercel</td><td>Native Next.js hosting, global CDN, automatic HTTPS</td></tr>
+<tr><td>API, login, sessions, sources, YouTube collection</td><td>Render</td><td>Light Python dependencies only (<code>deploy/requirements-api.txt</code>, no PyTorch), fits in 512 MB</td></tr>
+<tr><td>Database migrations</td><td>Render, at every start</td><td><code>deploy/render-start.sh</code> runs <code>python -m app.db.migrate</code> before starting the server; already applied migrations are skipped</td></tr>
+<tr><td>Sentiment and aspect analysis (AI worker)</td><td>Team computer</td><td>The 2.2 GB AfroXLMR model needs 3&ndash;4 GB of RAM; no free server provides that. The API is started with <code>ANALYSIS_AUTO_RUN_ENABLED=false</code> and <code>SCHEDULER_ENABLED=false</code> so it never tries to load the model</td></tr>
+</table>
+
+<h2>5. Step-by-step deployment</h2>
+
+<h3>Step 1 &mdash; Database on Neon</h3>
+<ol>
+<li>Create a free Neon project (PostgreSQL 17) and copy the <b>direct</b> connection string (connection pooling switched off).</li>
+<li>Export the local database with <code>pg_dump</code> and import it into Neon, so the online system starts with the existing workspace, 9 sources and 4,857 analysed comments.</li>
+<li>Store the connection string only in <code>deploy/.env.production</code> (excluded from Git) and in the Render dashboard.</li>
+</ol>
+
+<h3>Step 2 &mdash; Model on Hugging Face Hub</h3>
+<ol>
+<li>Create a <b>private</b> model repository (<code>smmci-afroxlmr-sentiment</code>) and upload <code>models/afroxlmr-smmci</code>.</li>
+<li>Compare file hashes to confirm the uploaded model is identical to the evaluated model (83.4% test accuracy).</li>
+<li>On a computer without the model, download it into the expected folder:</li>
+</ol>
+<pre>huggingface-cli download &lt;hf-user&gt;/smmci-afroxlmr-sentiment --local-dir models/afroxlmr-smmci</pre>
+
+<h3>Step 3 &mdash; Code on GitHub</h3>
+<ol>
+<li>Commit the project and publish it as a <b>private</b> repository (GitHub Desktop &rarr; <i>Publish repository</i>, &ldquo;Keep this code private&rdquo; ticked).</li>
+<li><code>.gitignore</code> keeps out: <code>/models/</code> (4.2 GB of model files), <code>.env</code>, <code>deploy/.env.production</code>, <code>*.secret.txt</code>, <code>venv/</code>, <code>node_modules/</code>.</li>
+<li>Before the first deployment, the tracked files were scanned for secrets. Only <code>.env.example</code>, which holds placeholders, is included.</li>
+</ol>
+
+<h3>Step 4 &mdash; API on Render</h3>
+<ol>
+<li>Render &rarr; <b>New + &rarr; Blueprint</b> &rarr; connect the GitHub repository (<i>Configure account</i> grants Render access to it). Render reads <code>render.yaml</code> and creates <b>smmci-api</b> (Python 3.12.8, free plan).</li>
+<li>Build command: <code>pip install -r deploy/requirements-api.txt</code>. Start command: <code>sh deploy/render-start.sh</code>. Health check path: <code>/health</code>.</li>
+<li>Service &rarr; <b>Environment &rarr; Add from .env</b> &rarr; paste the variables in Table 1 &rarr; <i>Save, rebuild, and deploy</i>.</li>
+<li>Wait for <b>Live</b>, then open <span class="mono">https://smmci-api.onrender.com/health</span>.</li>
+</ol>
+
+<table class="keep">
+<tr><th style="width:34%">Variable (Render)</th><th>Purpose / value</th></tr>
+<tr><td><code>ENV</code></td><td><code>production</code> (in render.yaml) &mdash; secure cookies, strict secret check</td></tr>
+<tr><td><code>DATABASE_URL</code></td><td>Neon direct connection string</td></tr>
+<tr><td><code>SESSION_SECRET_KEY</code></td><td>New random value of 64 characters, different from the development key; a weak key stops production start-up</td></tr>
+<tr><td><code>FRONTEND_URL</code></td><td><code>https://smmci.vercel.app</code> &mdash; the only website origin allowed to send login and other state-changing requests</td></tr>
+<tr><td><code>APP_URL</code></td><td><code>https://smmci-api.onrender.com</code> &mdash; used in the email-verification link</td></tr>
+<tr><td><code>YOUTUBE_API_KEY</code></td><td>YouTube Data API v3 key for collecting comments</td></tr>
+<tr><td><code>GOOGLE_CLIENT_ID</code>, <code>GOOGLE_CLIENT_SECRET</code>, <code>GOOGLE_REDIRECT_URI</code></td><td>Google OAuth; redirect <code>https://smmci.vercel.app/api/auth/youtube/callback</code></td></tr>
+<tr><td><code>EMAIL_PROVIDER</code>, <code>BREVO_API_KEY</code>, <code>EMAIL_FROM</code></td><td><code>brevo</code>, the Brevo API key, and the verified sender address</td></tr>
+<tr><td><code>ADMIN_EMAILS</code></td><td>Email address(es) that become platform administrators</td></tr>
+<tr><td><code>ANALYSIS_AUTO_RUN_ENABLED</code>, <code>SCHEDULER_ENABLED</code></td><td><code>false</code> &mdash; the AI model is not loaded on Render</td></tr>
+<tr><td><code>ANALYSIS_REQUIRE_BRAND_MENTION</code>, <code>INGESTION_RUN_TEXT_PROCESSING</code>, <code>DATABASE_CONNECT_TIMEOUT_SECONDS</code></td><td><code>false</code>, <code>false</code>, <code>10</code> &mdash; same behaviour as the evaluated local system</td></tr>
+</table>
+<p style="font-size:8.8pt;color:#555;margin-top:-4px">Table 1. Render environment variables. The secret values are kept only in the Render dashboard and in local files excluded from Git.</p>
+
+<h3>Step 5 &mdash; Website on Vercel</h3>
+<ol>
+<li>Vercel &rarr; <b>Add New&hellip; &rarr; Project</b> &rarr; import the GitHub repository.</li>
+<li>Project name <code>smmci</code> (gives <span class="mono">smmci.vercel.app</span>); Framework preset <b>Next.js</b>; <b>Root Directory: <code>frontend</code></b>.</li>
+<li>Environment variable: <code>BACKEND_URL = https://smmci-api.onrender.com</code> (no trailing slash). <code>next.config.ts</code> uses it to forward <code>/api/*</code> to the API.</li>
+<li>Deploy, then always use the production address <span class="mono">https://smmci.vercel.app</span>. Branch addresses such as <span class="mono">smmci-git-main-&hellip;.vercel.app</span> are protected by Vercel and are rejected by the API's origin check.</li>
+</ol>
+
+<h3>Step 6 &mdash; Email with Brevo</h3>
+<ol>
+<li>Create a free Brevo account &rarr; <b>Senders, Domains &amp; Dedicated IPs &rarr; Senders &rarr; Add a sender</b> (name &ldquo;Social Media Monitoring&rdquo;, the project Gmail address) and confirm the email Brevo sends.</li>
+<li><b>SMTP &amp; API &rarr; API Keys &rarr; Generate a new API key</b>. Permissions: <b>Transactional emails = All</b>, every other permission = None.</li>
+<li>If <b>Security &rarr; Authorised IPs</b> blocking is on, deactivate it (Render's outgoing IP address changes).</li>
+<li>In Render set <code>EMAIL_PROVIDER=brevo</code> and <code>BREVO_API_KEY</code>, then redeploy.</li>
+</ol>
+
+<h3>Step 7 &mdash; AI analysis worker</h3>
+<p>On the team computer, with the project's Python environment and the model in <code>models/afroxlmr-smmci</code>:</p>
+<pre>sh deploy/run-worker-online.sh</pre>
+<p>The script reads <code>DATABASE_URL</code> from <code>deploy/.env.production</code>, loads the fine-tuned model once, and checks the online database every 10 seconds. Whenever the website queues an analysis run, the worker processes comments in batches of 32 and writes sentiment and aspect results back to Neon. Keep the window open, and the computer awake, while new comments need analysing. Ctrl+C stops the worker.</p>
+
+<h3>Step 8 &mdash; Automatic redeployment</h3>
+<p>Both Render (<code>autoDeploy: true</code>) and Vercel watch the <code>main</code> branch. A commit pushed from GitHub Desktop rebuilds both services within a few minutes, and new database migrations run automatically when the API starts.</p>
+
+<h2>6. Security in the deployed system</h2>
+<ul>
+<li><b>Secrets:</b> no key or password is in the repository; secrets live only in the Render dashboard and in local files excluded from Git. The repository and the model are private.</li>
+<li><b>HTTPS everywhere:</b> Vercel, Render, Neon (TLS), Brevo and Hugging Face are all accessed over encrypted connections.</li>
+<li><b>Sessions:</b> server-side sessions (only a session ID in the cookie, <code>Secure</code> in production), 120-minute idle and 7-day absolute expiry, revocation on logout and password change.</li>
+<li><b>CSRF protection:</b> login and every other state-changing request must come from <span class="mono">https://smmci.vercel.app</span>; requests from any other site are rejected with HTTP 403.</li>
+<li><b>Brute-force protection:</b> 5 failed logins in 15 minutes lock the account temporarily (HTTP 429).</li>
+<li><b>No account discovery:</b> emails are sent in the background, so forgot-password answers in the same time whether or not the account exists.</li>
+</ul>
+
+<h2>7. Problems found during deployment and their fixes</h2>
+<table>
+<tr><th style="width:23%">Symptom</th><th style="width:33%">Cause</th><th>Fix</th></tr>
+<tr><td>Render start failed: <code>No module named 'app.models'</code></td><td>The <code>.gitignore</code> rule <code>models/</code>, meant for the large model folder, also excluded the code folder <code>app/models/</code></td><td>Rule changed to <code>/models/</code> (project root only); the four schema files were committed. Verified by importing the app from a clean copy of the repository</td></tr>
+<tr><td>&ldquo;Request blocked: it did not come from the application&rdquo; at login</td><td>The site was opened through a Vercel branch address, which is not the trusted <code>FRONTEND_URL</code></td><td>Use the production address <span class="mono">smmci.vercel.app</span>; the origin check stays strict on purpose</td></tr>
+<tr><td>Email-verification link pointed to <code>localhost</code></td><td><code>APP_URL</code> was not set in production</td><td><code>APP_URL=https://smmci-api.onrender.com</code> added on Render</td></tr>
+<tr><td>&ldquo;The API request timed out&rdquo; after idle periods</td><td>Free Render and Neon sleep when idle; the first request can take 30&ndash;50 s, but the website gave up after 15 s</td><td>Website timeout raised to 60 s, with a clearer &ldquo;server may be waking up&rdquo; message</td></tr>
+<tr><td>Forgot-password timed out (21 s) and no email arrived</td><td>Render's free plan blocks outgoing SMTP; the request waited for Gmail until a 20 s timeout</td><td>Emails now sent in the background; new <b>Brevo</b> provider sends through its HTTPS API. Forgot-password answers in 0.9 s</td></tr>
+</table>
+<p>After these fixes the full backend test suite was run again: 496 tests pass and 1 is skipped (457 in <code>app/tests</code>, 39 in <code>tests</code>).</p>
+
+<h2>8. Verification of the online system (19 November 2026)</h2>
+<table>
+<tr><th style="width:44%">Check</th><th style="width:38%">Observed result</th><th>Status</th></tr>
+<tr><td>Website pages: home, login, sign-up, forgot password, dashboard</td><td>HTTP 200, each under 1 s</td><td class="pass">Pass</td></tr>
+<tr><td>API health through the website (<code>/api/health</code>)</td><td><code>status ok</code>, <code>db connected</code>, 0.8 s</td><td class="pass">Pass</td></tr>
+<tr><td>Login with a wrong password</td><td>HTTP 401 &ldquo;Invalid email or password&rdquo;, 2.4 s</td><td class="pass">Pass</td></tr>
+<tr><td>Protected endpoint without login (<code>/auth/me</code>)</td><td>HTTP 401</td><td class="pass">Pass</td></tr>
+<tr><td>Login request sent from a foreign website</td><td>HTTP 403 (blocked by CSRF origin check)</td><td class="pass">Pass</td></tr>
+<tr><td>Forgot password for an existing account</td><td>HTTP 200 in 0.9 s; reset token stored</td><td class="pass">Pass</td></tr>
+<tr><td>Online data after migration to Neon</td><td>1 workspace, 9 sources, 4,857 comments, all with sentiment and aspect results</td><td class="pass">Pass</td></tr>
+<tr><td>AI worker connected to the online database</td><td>Started and polling Neon</td><td class="pass">Pass</td></tr>
+<tr><td>Full live flow: add video &rarr; collect &rarr; analyse &rarr; dashboard</td><td>To be confirmed with the defense demo video</td><td class="todo">Pending</td></tr>
+<tr><td>Google OAuth redirect added in Google Cloud Console</td><td>Add <code>https://smmci.vercel.app/api/auth/youtube/callback</code></td><td class="todo">Pending</td></tr>
+</table>
+
+<h2>9. Operating the deployment</h2>
+<ul>
+<li><b>Before a demo:</b> about two minutes ahead, open <span class="mono">https://smmci.vercel.app/api/health</span> and wait for <code>"status":"ok"</code>. This wakes Render and Neon so the demo runs at normal speed. Start the AI worker on the team computer.</li>
+<li><b>Logs:</b> Render &rarr; smmci-api &rarr; <i>Logs</i> (API, migrations, email errors); Vercel &rarr; project &rarr; <i>Deployments</i> (website builds); the worker window (analysis progress).</li>
+<li><b>Changing a setting:</b> Render &rarr; Environment &rarr; edit &rarr; <i>Save, rebuild, and deploy</i>. Keep the local copy in <code>deploy/render-env.secret.txt</code> in step.</li>
+<li><b>Email in spam:</b> mark the first message as &ldquo;Not spam&rdquo;; a domain of the team's own would remove the warning permanently.</li>
+<li><b>Usage:</b> free instance hours are shared by all free services in a Render workspace (750 h/month). A sleeping service uses none.</li>
+</ul>
+
+<h2>10. Limitations and production design</h2>
+<p>The current deployment shows the complete system online at no cost. It has three limitations: (1) new comments are analysed only while the team computer runs the AI worker; (2) the first request after an idle period is slow; (3) emails from a free Gmail sender may be filtered as spam. A production deployment removes all three without code changes, because the worker already runs as a separate process against a shared database:</p>
+<table>
+<tr><th style="width:30%">Production change</th><th>Effect</th></tr>
+<tr><td>AI worker on a server with &ge;4 GB RAM (e.g. Oracle Cloud Always Free ARM VM, a 4&ndash;8 GB VPS, or a paid Render instance)</td><td>Analysis runs around the clock; the team computer is no longer needed</td></tr>
+<tr><td>Paid (always-on) API and database plans</td><td>No sleep, no wake-up delay</td></tr>
+<tr><td>Own domain with SPF/DKIM authenticated in Brevo</td><td>Reliable inbox delivery; branded addresses for the website and email</td></tr>
+</table>
+
+<div class="foot">SMMCI &mdash; Social Media Monitoring and Comment Intelligence &middot; HiLCoE School of Computer Science and Technology &middot; Enku Girma, Huda Salhadin, Abel Dereje &middot; Advisor: Dr. Hassen R.</div>
+</body></html>

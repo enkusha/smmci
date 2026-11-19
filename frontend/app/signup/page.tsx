@@ -3,7 +3,8 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { Eye, EyeOff, Loader2, Sparkles, Check, Globe2 } from '@/components/ui/icons'
+import { Eye, EyeOff, Loader2, Sparkles, Globe2 } from '@/components/ui/icons'
+import { PasswordStrength, passwordProblems } from '@/components/password-strength'
 import { useAuth } from '@/contexts/AuthContext'
 import { useLanguage } from '@/contexts/LanguageContext'
 
@@ -26,11 +27,7 @@ export default function SignupPage() {
     }
   }, [user, isLoading, router])
 
-  const passwordRequirements = [
-    { label: t('minChars', 'signup'), met: password.length >= 8 },
-    { label: t('uppercase', 'signup'), met: /[A-Z]/.test(password) },
-    { label: t('number', 'signup'), met: /\d/.test(password) },
-  ]
+  const passwordContext = { email, name }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -42,17 +39,10 @@ export default function SignupPage() {
       return
     }
 
-    // Validate password strength
-    if (password.length < 8) {
-      setError(t('minChars', 'signup'))
-      return
-    }
-    if (!/[A-Z]/.test(password)) {
-      setError(t('uppercase', 'signup'))
-      return
-    }
-    if (!/\d/.test(password)) {
-      setError(t('number', 'signup'))
+    // Validate password strength (same rules as the server)
+    const problem = passwordProblems(password, t, passwordContext)
+    if (problem) {
+      setError(problem)
       return
     }
 
@@ -147,6 +137,7 @@ export default function SignupPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={t('createPassword', 'signup')}
+                  autoComplete="new-password"
                   required
                   className="w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-3 pr-12 text-white placeholder:text-slate-500 outline-none transition-colors focus:border-cyan-400/50 focus:bg-white/8"
                 />
@@ -159,22 +150,8 @@ export default function SignupPage() {
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
               </div>
-              {/* Password requirements */}
-              {password.length > 0 && (
-                <div className="mt-2 space-y-1">
-                  {passwordRequirements.map((req) => (
-                    <div key={req.label} className="flex items-center gap-2 text-xs">
-                      <Check
-                        size={12}
-                        className={req.met ? 'text-emerald-400' : 'text-slate-500'}
-                      />
-                      <span className={req.met ? 'text-emerald-700' : 'text-slate-500'}>
-                        {req.label}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              )}
+              {/* Strength meter + rule checklist */}
+              <PasswordStrength password={password} context={passwordContext} />
             </label>
 
             <label className="block space-y-2">

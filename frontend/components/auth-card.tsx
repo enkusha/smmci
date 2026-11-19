@@ -1,7 +1,9 @@
 "use client"
 
 import { useState } from 'react'
-import { Check, Eye, EyeOff, Globe2, Sparkles } from '@/components/ui/icons'
+import { Eye, EyeOff, Globe2, Sparkles } from '@/components/ui/icons'
+import { PasswordStrength } from '@/components/password-strength'
+import type { PasswordContext } from '@/lib/password-policy'
 import { useLanguage } from '@/contexts/LanguageContext'
 
 export const inputClass =
@@ -56,35 +58,28 @@ export function Notice({ kind, children }: { kind: 'error' | 'success'; children
   return <div className={`rounded-2xl border px-4 py-3 text-sm ${cls}`}>{children}</div>
 }
 
-/** Mirrors the backend password rules in app/models/auth_schemas.py. */
-export function passwordProblems(password: string, t: (k: string, s?: string) => string): string | null {
-  if (password.length < 8) return t('minChars', 'signup')
-  if (!/[A-Z]/.test(password)) return t('uppercase', 'signup')
-  if (!/\d/.test(password)) return t('number', 'signup')
-  return null
-}
+// Password rules live in lib/password-policy.ts (mirrors app/services/password_policy.py).
+export { passwordProblems } from '@/components/password-strength'
 
 export function PasswordInput({
   label,
   value,
   onChange,
   showRequirements = false,
+  context,
   autoComplete,
 }: {
   label: string
   value: string
   onChange: (v: string) => void
+  /** Show the strength meter and rule checklist (for a new password). */
   showRequirements?: boolean
+  /** The user's email/name, so the checklist can flag passwords containing them. */
+  context?: PasswordContext
   autoComplete?: string
 }) {
   const [show, setShow] = useState(false)
   const { t } = useLanguage()
-
-  const requirements = [
-    { label: t('minChars', 'signup'), met: value.length >= 8 },
-    { label: t('uppercase', 'signup'), met: /[A-Z]/.test(value) },
-    { label: t('number', 'signup'), met: /\d/.test(value) },
-  ]
 
   return (
     <label className="block space-y-2">
@@ -108,16 +103,7 @@ export function PasswordInput({
           {show ? <EyeOff size={18} /> : <Eye size={18} />}
         </button>
       </div>
-      {showRequirements && value.length > 0 && (
-        <div className="mt-2 space-y-1">
-          {requirements.map((req) => (
-            <div key={req.label} className="flex items-center gap-2 text-xs">
-              <Check size={12} className={req.met ? 'text-emerald-400' : 'text-slate-500'} />
-              <span className={req.met ? 'text-emerald-700' : 'text-slate-500'}>{req.label}</span>
-            </div>
-          ))}
-        </div>
-      )}
+      {showRequirements && <PasswordStrength password={value} context={context} />}
     </label>
   )
 }

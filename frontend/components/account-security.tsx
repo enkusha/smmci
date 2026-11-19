@@ -77,13 +77,15 @@ export function AccountSecurity() {
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const passwordContext = { email: user?.email, name: user?.display_name }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
     setSuccess('')
-    const problem = passwordProblems(next, t)
+    const problem = passwordProblems(next, t, passwordContext)
     if (problem) return setError(problem)
+    if (next === current) return setError(t('sameAsCurrent', 'signup'))
     if (next !== confirm) return setError(t('matchError', 'signup'))
 
     setIsSubmitting(true)
@@ -143,8 +145,10 @@ export function AccountSecurity() {
               {error && <Notice kind="error">{error}</Notice>}
               {success && <Notice kind="success">{success}</Notice>}
               <PasswordInput label={t('currentPassword', 'account')} value={current} onChange={setCurrent} autoComplete="current-password" />
-              <PasswordInput label={t('newPassword', 'account')} value={next} onChange={setNext} showRequirements autoComplete="new-password" />
+              <PasswordInput label={t('newPassword', 'account')} value={next} onChange={setNext} showRequirements context={passwordContext} autoComplete="new-password" />
+              {next && next === current && <span className="text-xs text-rose-700">{t('sameAsCurrent', 'signup')}</span>}
               <PasswordInput label={t('confirmNewPassword', 'account')} value={confirm} onChange={setConfirm} autoComplete="new-password" />
+              {confirm && next !== confirm && <span className="text-xs text-rose-700">{t('matchError', 'signup')}</span>}
               <button
                 type="submit"
                 disabled={isSubmitting}
