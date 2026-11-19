@@ -1,7 +1,11 @@
 ﻿"use client";
 
-import { AlertCircle, Loader2, PlayCircle, ShieldCheck } from "@/components/ui/icons";
+import { useState } from "react";
+import Link from "next/link";
+import { AlertCircle, ArrowRight, Loader2, PlayCircle, ShieldCheck } from "@/components/ui/icons";
 
+import { useAuth } from "@/contexts/AuthContext";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { api } from "@/lib/api-client";
 
 type ConnectSocialFirstProps = {
@@ -13,9 +17,27 @@ export function ConnectSocialFirst({
   isLoading = false,
   error = null,
 }: ConnectSocialFirstProps) {
+  const { refreshUser } = useAuth();
+  const { t } = useLanguage();
+  const [isSkipping, setIsSkipping] = useState(false);
+  const [skipError, setSkipError] = useState<string | null>(null);
+
   const connectYoutube = async () => {
-  window.location.href = await api.socialAccounts.connectYoutubeUrl()
-}
+    window.location.href = await api.socialAccounts.connectYoutubeUrl();
+  };
+
+  // Comments are collected with the system's API key, so connecting is optional.
+  const skip = async () => {
+    setIsSkipping(true);
+    setSkipError(null);
+    try {
+      await api.auth.skipYoutubeConnect();
+      await refreshUser();
+    } catch (err) {
+      setSkipError(err instanceof Error ? err.message : "Could not continue. Please try again.");
+      setIsSkipping(false);
+    }
+  };
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-[radial-gradient(circle_at_top_left,_rgba(249,115,22,0.06),_transparent_40%),radial-gradient(circle_at_top_right,_rgba(128,140,68,0.07),_transparent_36%),linear-gradient(180deg,_var(--color-background),_var(--color-muted))] px-4 py-8 text-foreground">
@@ -30,15 +52,15 @@ export function ConnectSocialFirst({
             Connect your brand account
           </h1>
           <p className="mx-auto mt-2 max-w-md break-words text-sm text-slate-400">
-            Workspaces, sources, and alerts tie to the social account being monitored.
+            Link the YouTube account that represents your brand, or skip this step and monitor any public video or channel.
           </p>
         </div>
 
         <div className="rounded-3xl border border-white/10 bg-gradient-to-b from-slate-900/40 to-slate-950/40 p-8 shadow-2xl shadow-black/40 backdrop-blur-2xl">
-          {error && (
+          {(error || skipError) && (
             <div className="mb-5 flex items-start gap-3 rounded-2xl border border-red-400/20 bg-red-400/10 p-3">
               <AlertCircle size={16} className="mt-0.5 shrink-0 text-red-700" />
-              <p className="text-sm text-red-700">{error}</p>
+              <p className="text-sm text-red-700">{skipError ?? error}</p>
             </div>
           )}
 
@@ -75,7 +97,25 @@ export function ConnectSocialFirst({
             </button>
           </div>
 
+          <div className="mt-5 text-center">
+            <button
+              type="button"
+              onClick={skip}
+              disabled={isLoading || isSkipping}
+              className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/10 px-5 py-2.5 text-sm font-medium text-slate-300 transition-colors hover:bg-white/5 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {isSkipping ? <Loader2 size={16} className="animate-spin" /> : <ArrowRight size={16} />}
+              {t("skipForNow", "legal")}
+            </button>
+            <p className="mx-auto mt-3 max-w-sm text-xs leading-5 text-slate-500">{t("skipExplain", "legal")}</p>
+          </div>
         </div>
+
+        <p className="mt-6 text-center text-xs text-slate-500">
+          <Link href="/privacy" className="hover:underline">{t("privacyPolicy", "legal")}</Link>
+          {" · "}
+          <Link href="/terms" className="hover:underline">{t("termsOfService", "legal")}</Link>
+        </p>
       </div>
     </div>
   );

@@ -141,6 +141,11 @@ export default function LoginPage() {
               {t('createOne', 'login')}
             </Link>
           </div>
+          <p className="mt-4 text-center text-xs text-slate-500">
+            <Link href="/privacy" className="hover:underline">{t('privacyPolicy', 'legal')}</Link>
+            {' · '}
+            <Link href="/terms" className="hover:underline">{t('termsOfService', 'legal')}</Link>
+          </p>
         </div>
       </div>
     </div>

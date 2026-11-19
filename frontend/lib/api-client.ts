@@ -127,8 +127,14 @@ export const api = {
     login: (data: { email: string; password: string }) =>
       fetchWithAuth<{ user: User; token: string }>('/auth/login', { method: 'POST', body: JSON.stringify(data) }),
 
-    register: (data: { email: string; password: string; display_name: string }) =>
+    register: (data: { email: string; password: string; display_name: string; accept_terms: boolean }) =>
       fetchWithAuth<{ user: User; token: string }>('/auth/register', { method: 'POST', body: JSON.stringify(data) }),
+
+    /** "Skip for now" on the Connect YouTube screen (connecting stays available in Settings). */
+    skipYoutubeConnect: async () => {
+      const response = await fetchWithAuth<{ user: User }>('/auth/onboarding/skip-youtube', { method: 'POST' })
+      return response.user
+    },
 
     logout: () => fetchWithAuth('/auth/logout', { method: 'POST' }),
 
@@ -369,6 +375,9 @@ export interface User {
   is_verified: boolean
   is_admin?: boolean
   created_at: string
+  terms_accepted_at?: string | null
+  terms_version?: string | null
+  youtube_prompt_skipped_at?: string | null
 }
 
 export interface Workspace {

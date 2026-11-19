@@ -16,6 +16,7 @@ from app.models.auth_schemas import (
     MeResponse,
     RegisterRequest,
     ResetPasswordRequest,
+    TERMS_VERSION,
     UserPublic,
     VerifyEmailRequest,
 )
@@ -30,6 +31,7 @@ from app.services.auth_repository import (
     get_user_by_email,
     get_user_by_id,
     mark_user_verified,
+    mark_youtube_prompt_skipped,
     peek_password_reset_token,
     promote_configured_admins,
     update_password_hash,
@@ -85,6 +87,7 @@ async def register(body: RegisterRequest, request: Request) -> AuthResponse:
         email=body.email,
         password_hash=pw_hash,
         display_name=body.display_name,
+        terms_version=TERMS_VERSION,  # accept_terms is required by RegisterRequest
     )
 
     # Accounts listed in ADMIN_EMAILS become platform admins.
@@ -319,6 +322,21 @@ async def forgot_password(body: ForgotPasswordRequest) -> AuthResponse:
 
     logger.info("[Auth] Password reset requested for user: %s", user_row["id"])
     return generic
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# POST /auth/onboarding/skip-youtube  (authenticated)
+# ─────────────────────────────────────────────────────────────────────────────
+@router.post(
+    "/onboarding/skip-youtube",
+    response_model=MeResponse,
+    summary="Skip connecting a YouTube account (it can be connected later in Settings)",
+)
+async def skip_youtube_connect(user_id: UUID = CurrentUser) -> MeResponse:
+    row = await mark_youtube_prompt_skipped(user_id)
+    if not row:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found.")
+    return MeResponse(user=UserPublic.model_validate(row))
 
 
 # ─────────────────────────────────────────────────────────────────────────────

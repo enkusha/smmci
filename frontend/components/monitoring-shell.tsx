@@ -337,11 +337,14 @@ export function MonitoringShell({
     </Link>
   ) : null;
 
-  if (!adminRoute && isLoadingSocialAccounts) {
+  if (!adminRoute && isLoadingSocialAccounts && !user?.youtube_prompt_skipped_at) {
     return <ConnectSocialFirst isLoading />;
   }
 
-  if (!adminRoute && !isLoadingSocialAccounts && socialAccounts.length === 0) {
+  // Connecting YouTube is optional: users who chose "Skip for now" continue to the app.
+  const skippedYoutube = Boolean(user?.youtube_prompt_skipped_at);
+
+  if (!adminRoute && !isLoadingSocialAccounts && socialAccounts.length === 0 && !skippedYoutube) {
     return (
       <>
         <ConnectSocialFirst error={socialAccountError} />

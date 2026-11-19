@@ -27,6 +27,7 @@ def valid_register_payload():
         "email": "test@example.com",
         "password": "Tq7#vLm2pXw9",
         "display_name": "Test User",
+        "accept_terms": True,
     }
 
 

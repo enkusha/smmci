@@ -31,6 +31,7 @@ async def create_user(
     email: str,
     password_hash: str,
     display_name: str | None,
+    terms_version: str | None = None,
 ) -> UserPublic:
     """
     Creates both the users row and the user_passwords row atomically.
@@ -39,12 +40,15 @@ async def create_user(
     async with transaction() as conn:
         user_row = await conn.fetchrow(
             """
-            INSERT INTO users (email, display_name, is_active, is_verified)
-            VALUES ($1, $2, TRUE, FALSE)
+            INSERT INTO users (email, display_name, is_active, is_verified,
+                               terms_accepted_at, terms_version)
+            VALUES ($1, $2, TRUE, FALSE,
+                    CASE WHEN $3::text IS NULL THEN NULL ELSE NOW() END, $3)
             RETURNING *
             """,
             email.lower(),
             display_name,
+            terms_version,
         )
         await conn.execute(
             "INSERT INTO user_passwords (user_id, password_hash) VALUES ($1, $2)",
@@ -156,6 +160,20 @@ async def create_password_reset_token(user_id: UUID) -> str:
         token,
     )
     return token
+
+
+async def mark_youtube_prompt_skipped(user_id: UUID) -> dict | None:
+    """Remember that the user chose 'Skip for now' on the Connect YouTube screen."""
+    row = await fetchrow(
+        """
+        UPDATE users SET youtube_prompt_skipped_at = COALESCE(youtube_prompt_skipped_at, NOW()),
+                         updated_at = NOW()
+        WHERE id = $1 AND is_active = TRUE
+        RETURNING *
+        """,
+        user_id,
+    )
+    return dict(row) if row else None
 
 
 async def peek_password_reset_token(token: str) -> UUID | None:

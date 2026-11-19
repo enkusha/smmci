@@ -50,6 +50,7 @@ import {
   MagnifyingGlassIcon,
   MegaphoneIcon,
   PlayCircleIcon,
+  LanguageIcon,
   PlayIcon,
   PlusIcon,
   PresentationChartLineIcon,
@@ -149,6 +150,7 @@ export const Download = adapt(ArrowDownTrayIcon)
 export const Save = adapt(CheckIcon)
 export const Play = adapt(PlayIcon)
 export const PlayCircle = adapt(PlayCircleIcon)
+export const Languages = adapt(LanguageIcon)
 export const Link2 = adapt(LinkIcon)
 export const Tag = adapt(TagIcon)
 export const Target = adapt(ViewfinderCircleIcon)

@@ -75,7 +75,6 @@ from app.services.analytics_repository import (
     get_weekly_trend,
 )
 from app.services.auth_repository import get_user_by_email
-from app.services.social_account_repository import get_user_social_accounts
 from app.services.source_resolver import (
     ChannelResolutionError,
     extract_video_id,
@@ -409,13 +408,8 @@ async def create_workspace_route(
     body: WorkspaceCreate,
     user_id: UUID = CurrentUser,
 ) -> WorkspaceOut:
-    connected_accounts = await get_user_social_accounts(user_id)
-    if not connected_accounts:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="Connect a social media account before creating a workspace.",
-        )
-
+    # Connecting a YouTube account is optional: public comments are collected
+    # with the system's API key, so a workspace does not depend on it.
     row = await create_workspace(user_id, body.name, body.description)
     return WorkspaceOut.model_validate(row)
 

@@ -74,12 +74,12 @@ def test_strength_score_and_labels():
 
 def test_register_rejects_password_with_email_name():
     with pytest.raises(ValidationError, match="your name or email"):
-        RegisterRequest(email="selamawit@example.com", password="Selamawit#9x", display_name="S")
+        RegisterRequest(accept_terms=True, email="selamawit@example.com", password="Selamawit#9x", display_name="S")
 
 
 def test_register_rejects_password_with_display_name():
     with pytest.raises(ValidationError, match="your name or email"):
-        RegisterRequest(email="a@b.com", password="Kebedech!77x", display_name="Kebedech Alemu")
+        RegisterRequest(accept_terms=True, email="a@b.com", password="Kebedech!77x", display_name="Kebedech Alemu")
 
 
 def test_change_password_must_differ_from_current():
@@ -110,3 +110,11 @@ def test_frontend_mirror_uses_the_same_common_password_list():
     block = re.search(r"COMMON_PASSWORDS = new Set\(`(.*?)`", ts.read_text(encoding="utf-8"), re.S)
     assert block, "COMMON_PASSWORDS not found in frontend/lib/password-policy.ts"
     assert set(block.group(1).split()) == set(COMMON_PASSWORDS)
+
+
+def test_register_requires_accepting_terms():
+    with pytest.raises(ValidationError, match="Terms of Service and Privacy Policy"):
+        RegisterRequest(email="a@b.com", password=STRONG)
+    with pytest.raises(ValidationError, match="Terms of Service and Privacy Policy"):
+        RegisterRequest(email="a@b.com", password=STRONG, accept_terms=False)
+    assert RegisterRequest(email="a@b.com", password=STRONG, accept_terms=True).accept_terms is True

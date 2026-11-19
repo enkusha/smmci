@@ -4,7 +4,7 @@ from __future__ import annotations
 from datetime import datetime
 from uuid import UUID
 
-from pydantic import BaseModel, EmailStr, field_validator, model_validator
+from pydantic import BaseModel, EmailStr, Field, field_validator, model_validator
 
 from app.services.password_policy import first_problem
 
@@ -19,10 +19,23 @@ def _require_strong(password: str, *, email: str | None = None, name: str | None
 
 # ── Requests ──────────────────────────────────────────────────────────────────
 
+# Version of the Terms of Service and Privacy Policy users accept at sign-up.
+# Change it whenever frontend/app/terms or frontend/app/privacy changes materially.
+TERMS_VERSION = "2026-11-19"
+
+
 class RegisterRequest(BaseModel):
     email: EmailStr
     password: str
     display_name: str | None = None
+    accept_terms: bool = Field(default=False, validate_default=True)
+
+    @field_validator("accept_terms")
+    @classmethod
+    def terms_must_be_accepted(cls, v: bool) -> bool:
+        if not v:
+            raise ValueError("You must accept the Terms of Service and Privacy Policy to create an account.")
+        return v
 
     @field_validator("password")
     @classmethod
@@ -85,6 +98,9 @@ class UserPublic(BaseModel):
     is_verified: bool
     is_admin: bool = False
     created_at: datetime
+    terms_accepted_at: datetime | None = None
+    terms_version: str | None = None
+    youtube_prompt_skipped_at: datetime | None = None
 
     model_config = {"from_attributes": True}
 

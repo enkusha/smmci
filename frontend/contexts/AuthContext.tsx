@@ -8,7 +8,7 @@ interface AuthContextValue {
   isLoading: boolean
   isAuthenticated: boolean
   login: (email: string, password: string) => Promise<void>
-  register: (email: string, password: string, name: string) => Promise<void>
+  register: (email: string, password: string, name: string, acceptTerms: boolean) => Promise<void>
   logout: () => Promise<void>
   refreshUser: () => Promise<void>
 }
@@ -45,10 +45,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, [])
 
-  const register = useCallback(async (email: string, password: string, displayName: string) => {
+  const register = useCallback(async (email: string, password: string, displayName: string, acceptTerms: boolean) => {
     setIsLoading(true)
     try {
-      const { user: userData } = await api.auth.register({ email, password, display_name: displayName })
+      const { user: userData } = await api.auth.register({
+        email,
+        password,
+        display_name: displayName,
+        accept_terms: acceptTerms,
+      })
       setUser(userData)
     } finally {
       setIsLoading(false)

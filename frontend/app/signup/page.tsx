@@ -14,6 +14,7 @@ export default function SignupPage() {
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
+  const [acceptTerms, setAcceptTerms] = useState(false)
   const [error, setError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const { register, user, isLoading } = useAuth()
@@ -39,6 +40,11 @@ export default function SignupPage() {
       return
     }
 
+    if (!acceptTerms) {
+      setError(t('mustAgree', 'legal'))
+      return
+    }
+
     // Validate password strength (same rules as the server)
     const problem = passwordProblems(password, t, passwordContext)
     if (problem) {
@@ -49,7 +55,7 @@ export default function SignupPage() {
     setIsSubmitting(true)
 
     try {
-      await register(email, password, name)
+      await register(email, password, name, acceptTerms)
       router.push('/dashboard')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Registration failed. Please try again.')
@@ -173,9 +179,30 @@ export default function SignupPage() {
               )}
             </label>
 
+            <label className="flex items-start gap-3 text-sm text-slate-300">
+              <input
+                type="checkbox"
+                checked={acceptTerms}
+                onChange={(e) => setAcceptTerms(e.target.checked)}
+                required
+                className="mt-0.5 h-4 w-4 shrink-0 accent-cyan-500"
+              />
+              <span>
+                {t('agreePrefix', 'legal')}{' '}
+                <Link href="/terms" target="_blank" className="text-cyan-700 underline hover:text-cyan-500">
+                  {t('termsOfService', 'legal')}
+                </Link>{' '}
+                {t('agreeAnd', 'legal')}{' '}
+                <Link href="/privacy" target="_blank" className="text-cyan-700 underline hover:text-cyan-500">
+                  {t('privacyPolicy', 'legal')}
+                </Link>
+                .
+              </span>
+            </label>
+
             <button
               type="submit"
-              disabled={isSubmitting}
+              disabled={isSubmitting || !acceptTerms}
               className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-cyan-400 px-4 py-3 font-semibold text-[#fff] shadow-lg shadow-cyan-500/20 transition-all hover:bg-cyan-300 hover:shadow-cyan-400/30 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isSubmitting && <Loader2 size={18} className="animate-spin" />}
@@ -189,6 +216,11 @@ export default function SignupPage() {
               {t('signInLink', 'signup')}
             </Link>
           </div>
+          <p className="mt-4 text-center text-xs text-slate-500">
+            <Link href="/privacy" className="hover:underline">{t('privacyPolicy', 'legal')}</Link>
+            {' · '}
+            <Link href="/terms" className="hover:underline">{t('termsOfService', 'legal')}</Link>
+          </p>
         </div>
       </div>
     </div>

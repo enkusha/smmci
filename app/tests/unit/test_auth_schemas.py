@@ -37,53 +37,53 @@ def make_user_public(**overrides) -> dict:
 class TestRegisterRequest:
 
     def test_valid_payload_is_accepted(self):
-        req = RegisterRequest(email="alice@example.com", password="Tq7#vLm2pXw9")
+        req = RegisterRequest(accept_terms=True, email="alice@example.com", password="Tq7#vLm2pXw9")
         assert req.email == "alice@example.com"
         assert req.display_name is None
 
     def test_display_name_is_optional(self):
-        req = RegisterRequest(email="alice@example.com", password="Tq7#vLm2pXw9", display_name="Alice")
+        req = RegisterRequest(accept_terms=True, email="alice@example.com", password="Tq7#vLm2pXw9", display_name="Alice")
         assert req.display_name == "Alice"
 
 
     def test_invalid_email_raises(self):
         with pytest.raises(ValidationError) as exc_info:
-            RegisterRequest(email="not-an-email", password="Tq7#vLm2pXw9")
+            RegisterRequest(accept_terms=True, email="not-an-email", password="Tq7#vLm2pXw9")
         assert "email" in str(exc_info.value).lower()
 
     def test_missing_email_raises(self):
         with pytest.raises(ValidationError):
-            RegisterRequest(password="Tq7#vLm2pXw9")
+            RegisterRequest(accept_terms=True, password="Tq7#vLm2pXw9")
 
     def test_missing_password_raises(self):
         with pytest.raises(ValidationError):
-            RegisterRequest(email="alice@example.com")
+            RegisterRequest(accept_terms=True, email="alice@example.com")
 
     # ── Password strength ─────────────────────────────────────────────────────
 
     def test_password_too_short_raises(self):
         with pytest.raises(ValidationError) as exc_info:
-            RegisterRequest(email="a@b.com", password="Sh0rt")
+            RegisterRequest(accept_terms=True, email="a@b.com", password="Sh0rt")
         assert "8 characters" in str(exc_info.value)
 
     def test_password_no_uppercase_raises(self):
         with pytest.raises(ValidationError) as exc_info:
-            RegisterRequest(email="a@b.com", password="alllower1")
+            RegisterRequest(accept_terms=True, email="a@b.com", password="alllower1")
         assert "uppercase" in str(exc_info.value)
 
     def test_password_no_digit_raises(self):
         with pytest.raises(ValidationError) as exc_info:
-            RegisterRequest(email="a@b.com", password="NoDigitsHere")
+            RegisterRequest(accept_terms=True, email="a@b.com", password="NoDigitsHere")
         assert "digit" in str(exc_info.value)
 
     def test_password_boundary_exactly_8_chars(self):
         """8 characters meeting every rule should pass."""
-        req = RegisterRequest(email="a@b.com", password="Kx7#mPq2")
+        req = RegisterRequest(accept_terms=True, email="a@b.com", password="Kx7#mPq2")
         assert req.password == "Kx7#mPq2"
 
     def test_password_boundary_7_chars_fails(self):
         with pytest.raises(ValidationError):
-            RegisterRequest(email="a@b.com", password="Secr1!!")
+            RegisterRequest(accept_terms=True, email="a@b.com", password="Secr1!!")
 
 
 # ── LoginRequest ──────────────────────────────────────────────────────────────

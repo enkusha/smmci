@@ -178,38 +178,14 @@ class ApiContractTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(body["analysis"]["pending_comments"], 60)
         self.assertEqual(body["sources"]["due"], 1)
 
-    async def test_create_workspace_requires_connected_social_account(self) -> None:
-        app.dependency_overrides[get_current_user_id] = authenticated_user
-
-        with (
-            patch("app.routes.workspaces.get_user_social_accounts", new=AsyncMock(return_value=[])),
-            patch("app.routes.workspaces.create_workspace", new=AsyncMock()) as create_workspace,
-        ):
-            response = await self.client.post(
-                "/workspaces",
-                json={"name": "AK47", "description": "Brand monitoring"},
-            )
-
-        self.assertEqual(response.status_code, 409)
-        self.assertEqual(
-            response.json()["detail"],
-            "Connect a social media account before creating a workspace.",
-        )
-        create_workspace.assert_not_awaited()
-
-    async def test_create_workspace_succeeds_after_social_account_connected(self) -> None:
+    async def test_create_workspace_without_connected_social_account(self) -> None:
+        """Connecting YouTube is optional: comments are collected with the API key."""
         app.dependency_overrides[get_current_user_id] = authenticated_user
 
         workspace_id = uuid4()
         row = workspace_row(workspace_id, USER_ID)
 
-        with (
-            patch(
-                "app.routes.workspaces.get_user_social_accounts",
-                new=AsyncMock(return_value=[social_account_row(uuid4(), USER_ID)]),
-            ),
-            patch("app.routes.workspaces.create_workspace", new=AsyncMock(return_value=row)) as create_workspace,
-        ):
+        with patch("app.routes.workspaces.create_workspace", new=AsyncMock(return_value=row)) as create_workspace:
             response = await self.client.post(
                 "/workspaces",
                 json={"name": "AK47", "description": "Brand monitoring"},
@@ -218,6 +194,15 @@ class ApiContractTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(response.status_code, 201)
         self.assertEqual(response.json()["id"], str(workspace_id))
         create_workspace.assert_awaited_once_with(USER_ID, "AK47", "Brand monitoring")
+
+    async def test_register_requires_accepting_terms(self) -> None:
+        response = await self.client.post(
+            "/auth/register",
+            json={"email": "new@example.com", "password": "Tq7#vLm2pXw9", "display_name": "New User"},
+        )
+
+        self.assertEqual(response.status_code, 422)
+        self.assertIn("Terms of Service and Privacy Policy", response.text)
 
     async def test_add_source_returns_pending_source_contract(self) -> None:
         app.dependency_overrides[get_current_user_id] = authenticated_user
