@@ -60,7 +60,7 @@ const CODE = (lines) => {
     shading: { type: ShadingType.CLEAR, color: "auto", fill: "F2F4F7" },
     spacing: { line: 240, before: 0, after: 0 }, indent: { left: 200 },
   })));
-  body.push(new Paragraph({ text: "", spacing: { after: 60 } }));
+  body.push(new Paragraph({ spacing: { before: 0, after: 0, line: 240 }, children: [new TextRun({ text: "", size: 12 })] }));
 };
 
 function pngSize(file) {
@@ -69,8 +69,8 @@ function pngSize(file) {
 }
 const FIG = (file, caption, maxWidthIn = 6.2, maxHeightIn = 8.3) => {
   const { w, h, data } = pngSize(path.join(FIGS, file));
-  let wid = maxWidthIn * 96, hei = (wid * h) / w;
-  if (hei > maxHeightIn * 96) { hei = maxHeightIn * 96; wid = (hei * w) / h; }
+  let wid = maxWidthIn * 0.92 * 96, hei = (wid * h) / w;
+  if (hei > maxHeightIn * 0.92 * 96) { hei = maxHeightIn * 0.92 * 96; wid = (hei * w) / h; }
   figures.push(caption);
   body.push(new Paragraph({ alignment: AlignmentType.CENTER, keepNext: true, spacing: { before: 120, after: 60 },
     children: [new ImageRun({ type: "png", data, transformation: { width: Math.round(wid), height: Math.round(hei) } })] }));
@@ -103,7 +103,7 @@ const TABLE = (caption, headers, rows, widths) => {
     rows: [new TableRow({ tableHeader: true, children: headers.map((h, i) => cell(h, ws[i], true)) }),
       ...rows.map((r, ri) => new TableRow({ children: r.map((c, i) => cell(c, ws[i], false, ri % 2 ? "F5F7FA" : undefined)) }))],
   }));
-  body.push(new Paragraph({ text: "", spacing: { after: 120 } }));
+  body.push(new Paragraph({ spacing: { before: 0, after: 0, line: 240 }, children: [new TextRun({ text: "", size: 16 })] }));
 };
 
 // =================================================================== CHAPTER 1
@@ -183,13 +183,13 @@ P("In short, SMMCI combines **automatic data collection**, **language-aware mode
 H2("1.7 Scope and Limitations");
 H3("1.7.1 Scope");
 BUL([
-  "**Platform:** YouTube public videos and comments, collected through the YouTube Data API v3. Users connect their own YouTube account through Google OAuth (read-only).",
+  "**Platform:** YouTube public videos and comments, collected through the YouTube Data API v3 with the system's API key. Users may also connect their own YouTube account through Google OAuth (read-only); this step is optional and can be skipped.",
   "**Languages:** Amharic (Ge'ez script), Romanized Amharic, and English. Other languages are detected and analysed with the English path as a fallback.",
   "**Sources:** whole YouTube channels, or single videos added by their link (watch, youtu.be, Shorts or live links).",
   "**Analysis:** language detection, spam heuristics, sentiment classification, keyword-based aspect matching, TF-IDF/K-means topic clustering, aggregation, threshold alerts, built-in narrative summaries and live progress tracking.",
   "**Users:** organizations represented by workspaces with owner, editor and viewer roles, and a platform administrator who manages accounts.",
-  "**Accounts:** registration, e-mail verification, password reset by e-mail, password change and administrator account management.",
-  "**Interface:** a responsive web dashboard in English and Amharic.",
+  "**Accounts:** registration with a password strength policy and acceptance of the Terms of Service and Privacy Policy, e-mail verification, password reset by e-mail, password change and administrator account management.",
+  "**Interface:** a responsive web dashboard in English and Amharic with a light and a dark theme, published online together with a public Privacy Policy and Terms of Service.",
 ]);
 H3("1.7.2 Out of Scope");
 BUL([
@@ -205,7 +205,7 @@ BUL([
   "Accuracy was measured on 1,500 comments labelled by the team (Sections 5.7 and 5.8). After the improvements it is 83.4% overall on unseen test comments, but Romanized Amharic was represented by only 25 test comments.",
   "The free YouTube API quota (10,000 units per day) limits how many channels can be collected daily (single video links cost only about 2 units).",
   "Tigrinya, which is also written in Ge'ez script, is currently treated as Amharic, and comments made only of emoji are labelled neutral.",
-  "The production deployment in Section 4.5 is designed but the system has so far run only on the team's computer.",
+  "The online deployment (Section 4.5) uses free cloud plans: the API and the database pause when they are not used, so the first request after a pause can take up to about a minute, and the analysis worker runs on a team computer because the free servers do not have enough memory for the model.",
   "The first analysis run downloads about 3 GB of model weights and requires a computer with at least 8 GB of RAM.",
 ]);
 
@@ -248,11 +248,11 @@ BUL([
 
 H2("1.10 Feasibility Analysis");
 H3("1.10.1 Technical Feasibility");
-P("All components are mature and openly available: FastAPI, PostgreSQL, Next.js and the Hugging Face model hub. The pretrained models used (Twitter-RoBERTa and AfroXLMR-AfriSenti) run on an ordinary laptop CPU. The team has demonstrated the complete pipeline running on a MacBook (Chapter 5), which establishes technical feasibility, and the same components run on a standard Linux cloud server for production (Section 4.5).");
+P("All components are mature and openly available: FastAPI, PostgreSQL, Next.js and the Hugging Face model hub. The pretrained models used (Twitter-RoBERTa and AfroXLMR-AfriSenti) run on an ordinary laptop CPU. The team has demonstrated the complete pipeline running on a MacBook (Chapter 5), which establishes technical feasibility, and the same components now run online on managed cloud services (Section 4.5).");
 H3("1.10.2 Operational Feasibility");
 P("The system is a web application that requires no installation for end users, offers an Amharic interface, and follows a simple workflow (connect account → add channel → run → view results). It only reads public data and does not post on users' behalf, which keeps operational risk low.");
 H3("1.10.3 Economic Feasibility");
-P("Development used free and open-source software, free pretrained models and the free daily YouTube API quota. The only cost is computing hardware the team already owns and internet access for downloading models. Narrative summaries are written by the system itself, so no paid AI service is needed, and e-mail is sent through an ordinary Gmail account. Production hosting needs only one basic cloud virtual machine.");
+P("Development used free and open-source software, free pretrained models and the free daily YouTube API quota. The only cost is computing hardware the team already owns and internet access for downloading models. Narrative summaries are written by the system itself, so no paid AI service is needed, and e-mail is sent through an ordinary Gmail account. The online deployment uses the free plans of Vercel, Render, Neon and Brevo, so hosting currently costs nothing; always-on operation would need only paid basic plans or one cloud virtual machine.");
 H3("1.10.4 Schedule Feasibility");
 P("The project runs from the orientation on 10 July 2026 to final document submission on 5 December 2026, as set by the senior project kickoff notice. Re-using pretrained models and fine-tuning only the Amharic model on a small labelled set keeps the implementation within this period. The schedule is shown in Section 1.12.");
 
@@ -375,9 +375,9 @@ H2("3.5 Functional Requirements");
 TABLE("Functional requirements",
   ["ID", "Requirement"],
   [
-    ["FR-01", "The system should allow a user to register with full name, email and a password of at least 8 characters containing an uppercase letter and a digit."],
+    ["FR-01", "The system should allow a user to register with full name, email and a password that satisfies the password policy (FR-33)."],
     ["FR-02", "The system should allow registered users to log in and log out, and keep them signed in with a secure session cookie."],
-    ["FR-03", "The system should allow a user to connect a YouTube account through Google OAuth with read-only permission."],
+    ["FR-03", "The system should allow a user to connect a YouTube account through Google OAuth with read-only permission, or to skip this step and connect later in Settings."],
     ["FR-04", "The system should allow a user to create, rename and delete workspaces and invite members with owner, editor or viewer roles."],
     ["FR-05", "The system should allow an editor to add a YouTube channel by URL (channel ID, @handle, /c/ or /user/ formats) or a single video by its link (watch?v=, youtu.be, /shorts/, /live/), and resolve it to a channel or video ID."],
     ["FR-06", "The system should allow an editor to set, per source, the maximum videos per run, maximum comments per video and the ingestion interval."],
@@ -407,6 +407,10 @@ TABLE("Functional requirements",
     ["FR-30", "The system should give each aspect the sentiment of the part of the comment that mentions it, so that one comment can be positive about one aspect and negative about another."],
     ["FR-31", "The system should keep sessions on the server, end them on logout and after a period without activity, and let the user see and sign out the devices where the account is signed in."],
     ["FR-32", "The system should temporarily block login for an e-mail address after repeated wrong passwords and should reject state-changing requests sent from other websites."],
+    ["FR-33", "The system should check every new password (at sign-up, password reset and password change) and accept it only if it has 8 to 64 characters with an uppercase letter, a lowercase letter, a digit and a special character, is not a common or easily guessed password, has no long repetitions or sequences, and does not contain the user's name or e-mail; it should show a strength meter and the rules while the user types."],
+    ["FR-34", "The system should require a new user to accept the Terms of Service and Privacy Policy before the account is created, and should record the date and the version accepted."],
+    ["FR-35", "The system should publish its Privacy Policy and Terms of Service on public pages that are linked from the home, login and sign-up pages."],
+    ["FR-36", "The system should offer a light and a dark theme, follow the device setting until the user chooses, and remember the user's choice."],
   ], [0.8, 6.2]);
 
 H2("3.6 Non-Functional Requirements");
@@ -415,11 +419,12 @@ TABLE("Non-functional requirements",
   [
     ["Performance", "Dashboard and list pages should respond within a few seconds for workspaces of several thousand comments. Model inference must run in a separate worker process so the web API remains responsive during analysis."],
     ["Reliability", "Ingestion should retry transient failures with exponential back-off, wait for quota reset when the daily YouTube quota is exhausted, and keep a resume cursor. A crashed analysis worker should be restarted automatically. Model loading failures must be logged as errors."],
-    ["Security", "Passwords must be stored only as bcrypt hashes; sessions use signed, HTTP-only cookies; every workspace endpoint must check membership and role; OAuth uses a one-time state token; YouTube access is read-only. Verification and reset tokens are random, single-use and time-limited; a password change or reset invalidates other sessions; deactivated accounts are signed out on their next request; administrator endpoints are checked on the server and every administrator action is audited."],
-    ["Privacy", "Only public comments are collected. Commenter identities are shown as anonymous labels in the interface, in line with Ethiopia's Personal Data Protection Proclamation No. 1321/2024 [16]. Administrators see account information only, not workspace content."],
-    ["Usability", "The interface should be readable (sufficient text contrast), responsive on laptop and mobile screens, render Ge'ez script correctly and offer an Amharic language option. Long-running work must show visible progress."],
+    ["Security", "Passwords must be stored only as bcrypt hashes and every new password must pass the strength policy (FR-33); sessions use signed, HTTP-only cookies; every workspace endpoint must check membership and role; OAuth uses a one-time state token; YouTube access is read-only. Verification and reset tokens are random, single-use and time-limited; a password change or reset invalidates other sessions; deactivated accounts are signed out on their next request; administrator endpoints are checked on the server and every administrator action is audited."],
+    ["Privacy", "Only public comments are collected. Commenter identities are shown as anonymous labels in the interface, in line with Ethiopia's Personal Data Protection Proclamation No. 1321/2024 [16]. Administrators see account information only, not workspace content. A public Privacy Policy explains what is collected and why, and the use of Google user data follows the Google API Services User Data Policy [23]."],
+    ["Usability", "The interface should be readable (sufficient text contrast), responsive on laptop and mobile screens, render Ge'ez script correctly and offer an Amharic language option. Long-running work must show visible progress. Light and dark themes must both keep sufficient contrast."],
     ["Maintainability", "Code is organized into modular packages with automated unit and integration tests; configuration is read from environment variables; the API is self-documented (OpenAPI)."],
-    ["Portability", "The system runs on macOS, Linux and Windows with Python 3.12, Node.js 20+ and PostgreSQL 14+; production targets a Linux server behind HTTPS."],
+    ["Availability", "The web application and the API are hosted on cloud services with automatic HTTPS and are redeployed automatically from the code repository. On the free plans used, services pause when idle and resume on the next request; the web application must wait for this instead of failing."],
+    ["Portability", "The system runs on macOS, Linux and Windows with Python 3.12, Node.js 20+ and PostgreSQL 14+; the same code runs on managed cloud services (Section 4.5) or on a single Linux server behind HTTPS."],
   ], [1.4, 5.6]);
 
 H2("3.7 System Models");
@@ -504,12 +509,13 @@ FIG("state_comment.png", "State chart – comment processing life cycle", 5.6);
 FIG("state_source.png", "State chart – source life cycle", 5.6);
 
 H2("3.8 User Interface");
-P("The interface is a single-page web dashboard with a sidebar. A first-time user is guided through three steps — sign up, connect YouTube, create the first workspace — before reaching the dashboard. Figure " + (figures.length + 1) + " shows the navigation paths and Table " + (tables.length + 1) + " lists the screens.");
+P("The interface is a single-page web dashboard with a sidebar. A first-time user is guided through three steps — sign up, connect YouTube (optional, with a *Skip for now* button), create the first workspace — before reaching the dashboard. A sun/moon button in the header switches between the light and the dark theme. Figure " + (figures.length + 1) + " shows the navigation paths and Table " + (tables.length + 1) + " lists the screens.");
 FIG("navigation.png", "User interface navigation map", 6.2);
 TABLE("Screens of the user interface",
   ["Screen", "Purpose"],
   [
-    ["Login / Sign up", "Account creation and authentication; English/Amharic switch; Forgot password? link"],
+    ["Login / Sign up", "Account creation and authentication; password strength meter with the rules; required agreement to the Terms of Service and Privacy Policy; English/Amharic and light/dark switches; Forgot password? link"],
+    ["Privacy Policy / Terms of Service", "Public pages describing the data collected, its use, cookies, retention and users' rights, and the terms of use"],
     ["Forgot / Reset password", "Request a reset link by e-mail and choose a new password"],
     ["Verify e-mail", "Result of opening the verification link"],
     ["Connect YouTube", "First-run step that links the organization's YouTube account"],
@@ -579,29 +585,36 @@ TABLE("Subsystems",
   ], [1.6, 2.4, 3]);
 
 H2("4.5 Hardware/Software Mapping");
-P("For production, all server components are deployed on one Linux cloud server (Figure " + (figures.length + 1) + "). **Nginx** receives all traffic on port 443, terminates HTTPS with a TLS certificate and forwards requests either to the **Next.js** server or to the **FastAPI** application, which runs under Gunicorn with Uvicorn workers. Each runs as a systemd service that restarts automatically after a failure or reboot. The **analysis worker** is started and supervised by the API on the same server and reads the model weights from local disk. **PostgreSQL** accepts connections only from the server itself and is backed up daily. The server calls the YouTube Data API and Google OAuth over HTTPS and sends verification and reset e-mails through Gmail SMTP over SSL (port 465). No GPU is needed, because the pretrained models run on the CPU.");
-P("During development the same components ran on the team's laptop (right column of Table " + (tables.length + 1) + "). The system has not yet been deployed to a public server; the production column is the target configuration, and moving to it only requires the configuration changes listed in Annex D.");
-FIG("deployment.png", "Production deployment diagram", 6.2);
-TABLE("Production environment (target) and development environment (used in this project)",
-  ["Item", "Production (target)", "Development (used)"],
+P("The system is deployed online at **https://smmci.vercel.app** on managed cloud services (Figure " + (figures.length + 1) + "). Each component runs where it fits best [24], [25]:");
+BUL([
+  "**Vercel** hosts the Next.js web application on a global content delivery network with automatic HTTPS. Every request to `/api/…` is forwarded to the API, so the browser talks only to the website's own address and the session cookie stays first-party.",
+  "**Render** runs the FastAPI application under Uvicorn. At every start it first applies any new database migrations and then serves the API; it collects comments from the YouTube Data API and sends e-mails through the **Brevo** transactional e-mail API over HTTPS [26].",
+  "**Neon** provides a managed PostgreSQL 17 database; every connection is encrypted with TLS.",
+  "The **analysis worker** loads the fine-tuned model (about 2.2 GB, 3–4 GB of memory when running) and therefore runs on a separate machine — currently a team computer with an Apple M2 Pro processor — that connects to the same Neon database, claims queued analysis runs and writes the results back. A private copy of the model is kept on the **Hugging Face Hub**, so the worker can be moved to another machine by downloading it.",
+  "The source code is kept in a private **GitHub** repository; pushing a change to the main branch rebuilds and redeploys the website and the API automatically.",
+]);
+P("This split is possible because the design already separates the analysis worker from the web API and lets the two communicate only through the database (Section 4.4). Moving the worker to an always-on server with at least 4 GB of memory, or the API and database to paid always-on plans, requires no code changes. Table " + (tables.length + 1) + " compares the online deployment with the development environment.");
+FIG("deployment.png", "Deployment diagram of the online system", 6.2);
+TABLE("Online deployment and development environment",
+  ["Item", "Online deployment", "Development"],
   [
-    ["Server", "Cloud virtual machine, 4 vCPU, 8–16 GB RAM, 40 GB SSD; no GPU", "Apple MacBook (ARM64), 8 GB+ RAM"],
-    ["Operating system", "Ubuntu Server 24.04 LTS", "macOS"],
-    ["Web entry point", "Nginx on port 443 with a TLS certificate (e.g. Let's Encrypt); HTTP redirected to HTTPS", "Next.js dev server on port 3000, Uvicorn on port 5000"],
-    ["Application", "Next.js (next start) and Gunicorn + Uvicorn workers as systemd services", "npm run dev and uvicorn --reload"],
-    ["Runtime", "Python 3.12, Node.js 22", "Python 3.12.16, Node.js 22"],
-    ["Database", "PostgreSQL 17, local connections only, daily backups", "PostgreSQL 17.9 (Postgres.app), pgAdmin 4"],
-    ["E-mail", "Gmail SMTP over SSL (465) or a transactional e-mail service", "Gmail SMTP over SSL (465)"],
-    ["Configuration", "ENV=production (secure-only cookies); HTTPS addresses for APP_URL, FRONTEND_URL and GOOGLE_REDIRECT_URI", "localhost addresses"],
-  ], [1.4, 3, 2.6]);
+    ["Web application", "Vercel (Next.js, global CDN, automatic HTTPS); https://smmci.vercel.app", "Next.js dev server on port 3000"],
+    ["API", "Render web service (Python 3.12.8, Uvicorn; migrations run at start)", "Uvicorn with --reload on port 5000"],
+    ["Database", "Neon managed PostgreSQL 17 (AWS us-east-1), TLS connections", "PostgreSQL 17.9 (Postgres.app), pgAdmin 4"],
+    ["Analysis worker", "Team computer (Apple M2 Pro, 16 GB, MPS acceleration) connected to Neon", "Same computer, local database"],
+    ["Model storage", "Local copy plus a private Hugging Face Hub repository", "Local folder models/afroxlmr-smmci"],
+    ["E-mail", "Brevo transactional e-mail API over HTTPS", "Gmail SMTP over SSL (465) or printed to the console"],
+    ["Code and releases", "Private GitHub repository; automatic deployment on every push to main", "Local Git repository"],
+    ["Configuration", "Environment variables in the Render and Vercel dashboards; ENV=production (secure-only cookies, strong secret required)", ".env file with localhost addresses"],
+  ], [1.4, 3.1, 2.5]);
 
 H2("4.6 Persistent Data Management");
-P("PostgreSQL stores all persistent data in 28 application tables created by 21 ordered SQL migrations (a 29th table records which migrations have run). Figure " + (figures.length + 1) + " shows the core entities. UUID primary keys are used throughout; a unique index prevents the same YouTube comment from being stored twice; JSON and array columns hold topics and aspect lists.");
+P("PostgreSQL stores all persistent data in 28 application tables created by 22 ordered SQL migrations (a 29th table records which migrations have run). Figure " + (figures.length + 1) + " shows the core entities. UUID primary keys are used throughout; a unique index prevents the same YouTube comment from being stored twice; JSON and array columns hold topics and aspect lists.");
 FIG("er.png", "Entity–relationship diagram of the core tables (unlabelled links are one-to-many)", 6.3);
 TABLE("Main database tables",
   ["Table", "Purpose"],
   [
-    ["users, user_passwords", "Accounts (verified, active and admin flags) and bcrypt password hashes"],
+    ["users, user_passwords", "Accounts (verified, active and admin flags, date and version of the accepted Terms, onboarding choices) and bcrypt password hashes"],
     ["user_sessions, login_attempts", "Server-side sessions (only a SHA-256 hash of each session token, last activity, how it ended) and login attempts for the brute-force lockout"],
     ["email_verification_tokens, password_reset_tokens", "One-time tokens for verification and password reset"],
     ["social_accounts, oauth_states", "Connected YouTube accounts, OAuth tokens and one-time CSRF state"],
@@ -631,14 +644,17 @@ TABLE("Access matrix by role",
   ], [3.6, 1.1, 1.1, 1.1]);
 BUL([
   "**Authentication** uses server-side sessions. The signed, HTTP-only cookie (secure-only in production) carries only a random 256-bit session token; the session itself is stored in the database, and only a SHA-256 hash of the token is kept, so a leaked database does not reveal usable cookies. A session ends on logout, after 120 minutes without activity or after 7 days at most, and a new token is issued at every login (protection against session fixation). Passwords are hashed with bcrypt at cost factor 12, and login responses are timing-safe so attackers cannot discover which emails exist.",
+  "**Password policy:** every new password (sign-up, reset, change) is checked on the server against the rules of FR-33, following current guidance that favours length and the rejection of common and personal passwords [22]. The check compares the password, after undoing common letter substitutions such as *P@ssw0rd*, with a list of common and locally popular words, and rejects passwords that contain the user's name or e-mail. The web application shows the same rules and a strength meter while the user types, but only the server check is trusted.",
+  "**Terms acceptance:** the server refuses a registration that has not accepted the Terms of Service and Privacy Policy, and stores the date and the version accepted with the account.",
   "**Authorization** is enforced on every workspace endpoint by dependencies that check the caller's membership and role; non-members receive HTTP 403.",
   "**OAuth** requests only read-only YouTube scope and use a one-time state token to prevent cross-site request forgery.",
   "**Privacy:** commenter identities are replaced by anonymous labels in the comment views.",
   "**Input validation:** all request bodies are validated with Pydantic models; invalid input is rejected with HTTP 422.",
-  "**E-mail verification and password reset** use random 64-character tokens that are single-use and expire after 24 hours and 1 hour respectively; requesting a new link cancels the old one, and the reset request gives the same reply whether or not the account exists, so it cannot be used to discover accounts.",
+  "**E-mail verification and password reset** use random 64-character tokens that are single-use and expire after 24 hours and 1 hour respectively; requesting a new link cancels the old one, and the reset request gives the same reply whether or not the account exists, so it cannot be used to discover accounts. E-mails are sent in the background after the reply, so the response time does not reveal it either.",
   "**Session invalidation:** a password change ends every other session of the account (the device that made the change stays signed in); a password reset and an administrator's deactivation end all sessions. Users can see their signed-in devices on the Profile page and sign out one or all other devices.",
   "**Cross-site request forgery:** every POST, PUT, PATCH and DELETE request that carries an Origin or Referer header from another website is rejected with HTTP 403, in addition to the CORS rules that allow only the application's own address.",
   "**Brute-force protection:** after 5 wrong passwords for the same e-mail within 15 minutes, login is blocked (HTTP 429) until the window has passed.",
+  "**Transport security:** the website, the API, the database connection and the e-mail and model services are all reached over HTTPS or TLS.",
   "**Secret key check:** the server refuses to start in production if the session secret is shorter than 32 characters or is an example value.",
   "**Deactivation:** every request checks that the account is still active, so a deactivated account is signed out immediately and cannot log in again until reactivated.",
   "**Platform administrator:** a separate role stored on the user, checked on the server for every /admin request (non-administrators receive HTTP 403). The first administrator is set in the server configuration (ADMIN_EMAILS); others can only be promoted by an administrator. Administrators cannot act on their own account, the last administrator cannot be removed, and every action is written to the audit log.",
@@ -651,7 +667,8 @@ BUL([
   "**Ingestion failure:** quota exhaustion waits until the quota resets at midnight Pacific time; rate limits and network errors are retried with exponential back-off (30 s, 2 min, 8 min, 32 min; at most 3 attempts); not-found or forbidden errors are not retried. A cursor allows resuming mid-collection.",
   "**Worker failure:** if the worker exits unexpectedly it is restarted; runs that stop sending heartbeats for 10 minutes are marked stale; runs are claimed with `FOR UPDATE SKIP LOCKED` so two workers never process the same run. A run that reaches its batch limit while comments are still waiting queues a follow-up run, so analysis continues until every comment is processed.",
   "**Interrupted collection:** a source that stays queued for more than 10 minutes or collecting for more than 45 minutes (for example after a server restart) is reported as failed, so the user can start it again instead of seeing \"running\" forever.",
-  "**E-mail failure:** sending errors are logged and never break the request that triggered them (registration still succeeds); the user can request the e-mail again.",
+  "**E-mail failure:** e-mails are sent in the background after the request has been answered; sending errors are logged and never break the request that triggered them (registration still succeeds), and the user can request the e-mail again.",
+  "**Idle services:** on the free plans the API and the database pause after a period without requests and resume on the next one, which can take up to about a minute. The web application waits up to 60 seconds and then shows *The server took too long to respond. It may be waking up after a pause*.",
   "**Model failure:** model-loading and inference errors are logged as errors with the model name (added in this project, Section 5.5).",
 ]);
 
@@ -703,7 +720,8 @@ H3("4.9.4 REST API Interface");
 TABLE("Main REST API endpoints",
   ["Method and path", "Purpose"],
   [
-    ["POST /auth/register, /auth/login, /auth/logout; GET /auth/me", "Account and session"],
+    ["POST /auth/register, /auth/login, /auth/logout; GET /auth/me", "Account and session (registration requires accept_terms)"],
+    ["POST /auth/onboarding/skip-youtube", "Skip connecting YouTube during onboarding"],
     ["GET /auth/sessions; POST /auth/sessions/revoke-others; DELETE /auth/sessions/{id}", "Signed-in devices and sign-out"],
     ["GET, POST /auth/verify-email; POST /auth/resend-verification, /auth/forgot-password, /auth/reset-password, /auth/change-password", "Verification and password recovery"],
     ["GET /social-accounts/youtube/connect-url; GET /auth/youtube/callback", "Connect YouTube via OAuth"],
@@ -720,7 +738,7 @@ TABLE("Main REST API endpoints",
     ["GET /admin/overview, /admin/users, /admin/audit-log; POST /admin/users/{uid}/{action}; DELETE /admin/users/{uid}", "Platform administration (administrators only)"],
     ["GET /health, /status", "Health and diagnostics"],
   ], [3.8, 3.2]);
-P("The full list of 74 endpoints is generated automatically and available at the `/docs` path of the API server.");
+P("The full list of 75 endpoints is generated automatically and available at the `/docs` path of the API server.");
 
 // =================================================================== CHAPTER 5
 H1("Chapter 5: Implementation");
@@ -739,7 +757,10 @@ TABLE("Technology stack with versions used",
     ["Security", "bcrypt, itsdangerous", "5.0 / 2.2", "Password hashing, signed cookies"],
     ["Frontend", "Next.js / React / TypeScript", "16.2 / 19.2 / 5", "Web application"],
     ["Styling and charts", "Tailwind CSS / Recharts", "4.2 / 3.8", "Layout, theme, charts"],
-    ["E-mail", "smtplib + certifi", "stdlib / 2025", "Verification and reset e-mails over SMTP (SSL)"],
+    ["E-mail", "Brevo API (online); smtplib + certifi (development)", "v3 / stdlib", "Verification and reset e-mails, sent in the background"],
+    ["Hosting", "Vercel / Render / Neon", "—", "Web application / API / managed PostgreSQL (Section 4.5)"],
+    ["Model storage", "Hugging Face Hub (private repository)", "—", "Copy of the fine-tuned model"],
+    ["Source control", "Git / GitHub", "—", "Versioning and automatic deployment"],
     ["Testing", "pytest, unittest", "9.2", "Automated tests"],
   ], [1.6, 2.2, 1.3, 2]);
 
@@ -872,7 +893,30 @@ CODE(`aspect_sentiment(comment, aspects):
     RETURN aspect -> (label, confidence, scope = clause | comment)`);
 P("Example (real models): *The voice is amazing but the video quality is bad* gives **voice: positive** and **video quality: negative**; the Amharic sentence *ድምፅሽ በጣም ቆንጆ ነው ግን ቪዲዮው ጥሩ አይደለም* gives the same result. Before this change every aspect copied the overall sentiment, and the default aspects did not match any real comment at all (D-19).");
 
+H3("5.3.11 Password Strength Check");
+P("The same rules are implemented twice: in the server (`app/services/password_policy.py`), where they are enforced, and in the web application (`frontend/lib/password-policy.ts`), where they drive the strength meter and the checklist under every new-password field. The list of common passwords includes generic ones (password, qwerty, iloveyou) and locally popular words (ethiopia, habesha, addis, selam, hilcoe). Before the comparison, common letter substitutions are undone (0→o, 1→i, 3→e, @→a, $→s), so *P@ssw0rd2024!* is recognised as *password*.");
+CODE(`password_problems(password, email, name):
+    problems <- []
+    IF length < 8 OR length > 64 OR bytes > 72      -> add "length"     # bcrypt uses 72 bytes
+    IF no uppercase / lowercase / digit / special    -> add that rule
+    word <- lowercase(password) with 0->o 1->i 3->e @->a $->s ...
+    core <- word without leading and trailing digits and symbols
+    IF word OR core is in COMMON_WORDS               -> add "too common"
+    IF a common word of 5+ letters makes up all but 4 characters -> add "too common"
+    IF a character repeats 4 times OR 5 sequential characters (12345, abcde, qwert)
+                                                     -> add "pattern"
+    IF fewer than 5 different characters             -> add "pattern"
+    IF the name or the e-mail name (4+ letters) appears in the password
+                                                     -> add "personal"
+    RETURN problems                                  # empty = accepted
+
+strength(password):                                  # 0 very weak ... 4 strong
+    IF problems -> 1 if 8+ characters with 3 character types, else 0
+    score <- 2 ; +1 if 12+ characters ; +1 if 16+ characters (or 12+ with 10 different)
+    RETURN score`);
+
 H2("5.4 Code for Major Functionalities");
+P("**Internal documentation.** The source code documents itself at several levels: 45 of the 57 backend modules begin with a comment or docstring that explains their purpose, 152 public functions have docstrings, and about 590 further comment lines explain individual decisions (for example why emoji are kept for the models, or why a reset link is checked before it is used). Every API endpoint carries a summary that appears in the automatically generated OpenAPI documentation at `/docs`, every configuration setting is explained in `.env.example` (Annex D), and 21 of the 22 database migrations start with a comment describing the change.");
 P("The following excerpts are taken from the implemented source code. They show the parts the team designed or changed.");
 P("**Configurable brand filter** (`app/workers/analysis_worker.py`). When `ANALYSIS_REQUIRE_BRAND_MENTION=false`, every comment is analysed:");
 CODE(`for comment in comments:
@@ -1150,7 +1194,7 @@ BUL([
   "Training from scratch (only fine-tuning was performed; its evaluation is in Section 5.8)",
   "Load and stress testing beyond a few users and three sources",
   "Experimental image/vision modules",
-  "Production deployment on a public server (designed in Section 4.5, not yet deployed)",
+  "Performance of the online deployment under many simultaneous users (the free hosting plans of Section 4.5 are not intended for load testing)",
   "Accuracy of aspect-level labels against human labels (only comment-level sentiment and language were labelled)",
 ]);
 H2("6.4 Pass/Fail Criteria");
@@ -1185,10 +1229,10 @@ TABLE("Automated test results",
 P("All tests pass. Three API contract tests had expected the API to start a one-off worker process directly; the current design lets the persistent analysis worker claim queued runs, so the tests were updated to check that a run is queued and no extra process is started (D-07). One integration test is skipped because it evaluates an early experimental aspect module that the current system no longer uses; the accuracy of the pipeline that is used is measured in Sections 5.7 and 5.8.");
 
 H2("6.6 Functional Test Cases");
-const TC = (id, feature, pre, steps, expected, actual, status) => TABLE(`Test case ${id} – ${feature}`,
-  ["Item", "Description"],
-  [["Test case ID", id], ["Feature", feature], ["Preconditions", pre], ["Steps", steps], ["Expected result", expected], ["Actual result", actual], ["Status", status]],
-  [1.5, 5.5]);
+// TC-01 – TC-16 are collected into one table (same layout as TC-17 – TC-40).
+const tcRows = [];
+const TC = (id, feature, pre, steps, expected, actual, status) =>
+  tcRows.push([id, `**${feature}.** ${steps} *(precondition: ${pre})*`, expected, actual, status]);
 TC("TC-01", "Health check", "Backend running", "GET /health", "HTTP 200, status ok, db connected", "HTTP 200 {\"status\":\"ok\",\"db\":\"connected\"}", "Pass");
 TC("TC-02", "Unauthorized access is blocked", "Not logged in", "GET /auth/me, GET /workspaces, GET /workspaces/{id}/dashboard", "HTTP 401 for each", "HTTP 401 \"You must be logged in to perform this action.\" for all three", "Pass");
 TC("TC-03", "Password rules on registration", "Backend running", "POST /auth/register with password \"abc\"", "HTTP 422 with explanation", "HTTP 422 \"Password must be at least 8 characters.\"", "Pass");
@@ -1205,6 +1249,8 @@ TC("TC-13", "Sentiment smoke test", "Models downloaded", "python run_pipeline_te
 TC("TC-14", "English spam detection", "Pipeline loaded", "Analyse \"Buy Bitcoin now! FREE MONEY click here http://…\"", "Flagged as spam", "is_spam = true, score 1.0", "Pass");
 TC("TC-15", "Amharic spam detection", "Pipeline loaded", "Analyse \"እዚህ ጠቅ ያድርጉ እና ነፃ ገንዘብ ያግኙ http://…\"", "Flagged as spam", "is_spam = false, score 0.3 — one Amharic keyword matched; threshold not reached", "Fail (defect D-06)");
 TC("TC-16", "Dashboard display", "Comments analysed", "Open Dashboard and Comment Intelligence", "Counts, sentiment mix, sources and example comments shown readably", "Values displayed; low-contrast text found and fixed (D-04); re-checked readable", "Pass after fix");
+TABLE("Test cases TC-01 – TC-16: core functions on the first real data",
+  ["ID", "Feature and steps", "Expected", "Actual result", "Status"], tcRows, [0.6, 2.2, 1.5, 2.7, 0.9]);
 P("The features added later were tested in the same way against the running system, with temporary accounts and workspaces that were deleted afterwards. Their results are summarized in one table.");
 TABLE("Test cases TC-17 – TC-32: account security, administration, video sources and progress",
   ["ID", "Feature and steps", "Expected", "Actual result", "Status"],
@@ -1231,7 +1277,7 @@ TABLE("Test cases TC-17 – TC-32: account security, administration, video sourc
     ["TC-36", "Log in on two devices, log out device B, reuse a copy of B's cookie", "Copied cookie rejected; device A still signed in", "Copied cookie 401; device A 200; both devices listed before logout", "Pass"],
     ["TC-37", "POST from another website (Origin https://evil.example)", "Rejected; session unaffected", "403 \"Request blocked\"; /auth/me still 200", "Pass"],
     ["TC-38", "Six wrong passwords, then the correct one", "Lockout", "401 five times, then 429; correct password refused during the lockout", "Pass"],
-    ["TC-39", "Real pipeline with the fine-tuned model: ❤❤❤; Betam des ylale brtu; Eduya gata yimesgen; Jabaadhu goota keenya; Koshasha banda nesh", "positive, positive, positive, positive, negative", "As expected (before: the first three were neutral)", "Pass"],
+    ["TC-39", "Real pipeline with the fine-tuned model: ❤❤❤; Betam des ylale brtu; Eduya gata yimesgen; Jabaadhu goota keenya; Koshasha banda nesh", "positive, positive, positive, positive, negative", "The first four positive as expected (before fine-tuning the first three were neutral); *Koshasha banda nesh* was labelled positive with low confidence (0.52) by the final model instead of negative", "Pass for 4 of 5"],
     ["TC-40", "Remove the fine-tuned model folder", "System falls back to the original model", "Original model loaded; warning logged (unit test)", "Pass"],
   ], [0.6, 2.2, 1.5, 2.7, 0.9]);
 
@@ -1291,6 +1337,7 @@ P("This project designed and implemented the Social Media Monitoring and Comment
 P("Beyond integration, the team identified and fixed real problems through measurement: an always-on brand filter that prevented analysis, a silently failing Amharic model, and the misidentification of Romanized Amharic. The new Romanized Amharic detection step raised the number of comments routed to the Amharic model from 17 to 34 on the test channel and is a concrete contribution toward Ethiopian-language social media analysis.");
 P("The system was then completed for real use: e-mail verification and password recovery with real e-mail delivery, sign-out of other devices after a password change, a platform administrator with an audited admin dashboard, single video links as sources, live progress tracking and a built-in written summary. Testing these features found and fixed further real defects, most importantly an analysis run that stopped after 50 comments. A second evaluation on 368 comments from two news and interview videos confirmed the pipeline at a larger scale and showed where it still needs work: emoji-only comments, short Latin-script comments and Tigrinya.");
 P("Finally, the system was evaluated against human judgement. 1,500 comments from nine sources were labelled by the three team members (agreement Fleiss' κ = 0.776). Against these labels the first version of the system reached 64.6% accuracy, with only 41.8% for Romanized Amharic. Two improvements followed from this measurement: emoji are no longer deleted before sentiment analysis, and the Amharic model was fine-tuned on the team's own labelled comments. On 223 unseen test comments, accuracy rose from **65.9% to 83.4%**, Romanized Amharic from **40% to 72%** and Amharic in Ge'ez script from **68% to 87%**; the language is detected correctly for 92.3% of comments. Aspect-level sentiment now scores each aspect on its own clause, and sessions are managed on the server with idle timeout, device sign-out and protection against password guessing and cross-site requests.");
+P("The system was finally deployed online at https://smmci.vercel.app on managed cloud services (Vercel, Render and Neon, with Brevo for e-mail), while the analysis worker with the fine-tuned model runs on a team computer that shares the online database. For public use, new accounts must choose a password that passes a strength policy and accept the published Terms of Service and Privacy Policy; connecting a YouTube account became optional, because public comments are collected with the system's own API key; and the interface offers a light and a dark theme.");
 H2("7.2 Limitations");
 BUL([
   "Only the Amharic model was fine-tuned, on 1,029 comments; the test part is small (223 comments, 25 in Romanized Amharic), so the reported accuracies are uncertain by several points.",
@@ -1300,7 +1347,8 @@ BUL([
   "The evaluation covers 1,500 labelled comments from nine sources; aspect-level labels were not evaluated against human labels.",
   "Tigrinya is treated as Amharic.",
   "Summaries are rule-based: reliable and reproducible, but less fluent than text written by a person.",
-  "The production deployment is designed but not yet carried out, and password-reset and verification e-mails are not yet rate-limited.",
+  "The online deployment runs on free plans: services pause when idle, and new comments are analysed only while the team computer that runs the analysis worker is switched on. Password-reset and verification e-mails are not yet rate-limited.",
+  "The Google sign-in used to connect a YouTube account has not been verified by Google, so users who connect an account see an \"unverified app\" warning; connecting is optional.",
 ]);
 H2("7.3 Challenges Encountered");
 BUL([
@@ -1309,6 +1357,7 @@ BUL([
   "**Large models on a laptop.** The models require about 3 GB of downloads and several gigabytes of memory; a failed download caused a silent error that took investigation to find.",
   "**External access set-up.** Google Cloud project, YouTube API key, OAuth consent screen and test users had to be configured correctly before data could be collected.",
   "**Network restrictions.** The local network blocked the usual e-mail port (587), so e-mail had to be sent over SSL on port 465.",
+  "**Free hosting limits.** Free cloud plans offer about 0.5 GB of memory, far less than the 3–4 GB the fine-tuned model needs. Because the analysis worker was already a separate process that communicates only through the database, it could run on a team computer while the website, API and database run in the cloud.",
   "**Invisible background work.** Collection and analysis run in the background; without progress tracking it was impossible to tell whether they were running, finished or stuck, which hid the 50-comment analysis defect.",
 ]);
 H2("7.4 Future Work");
@@ -1325,7 +1374,7 @@ TABLE("Future work and the evidence from this project that motivates it",
     ["7. Toxicity and hate-speech detection", "Labelling revealed insults, ethnic and religious attacks and political abuse that a positive/neutral/negative label does not separate from ordinary criticism", "Dedicated alerts for harmful content, not only for negative opinion"],
     ["8. Better Amharic spam detection", "Amharic spam is not detected (D-06); a repeated slogan was posted many times under one video and had to be skipped by the annotators", "Cleaner statistics and fewer false alerts"],
     ["9. Smaller measured improvements", "Short Latin-script comments are still sometimes reported as unrelated languages; Amharic has several spellings of the same sound (ሀ/ሐ/ኀ, ጸ/ፀ)", "Small accuracy gains, each verified on the labelled set"],
-    ["10. Public deployment", "The production design (Section 4.5) is complete but the system has run only on the team's computer; reset and verification e-mails are not yet rate-limited", "Real use by an organization, and feedback from real users"],
+    ["10. Always-on analysis worker", "The system is online, but the free API server has 512 MB of memory while the model needs 3–4 GB, so the worker runs on a team computer; reset and verification e-mails are not yet rate-limited", "Analysis around the clock without a team computer, and real use by an organization"],
   ], [1.9, 3.3, 1.8]);
 P("The most important lesson behind this list is that **measurement guided every improvement**: the emoji defect and the weakness of Romanized Amharic were invisible until the system was compared with human labels. Future work should therefore keep the same cycle — label, measure, improve, measure again — using the scripts already in the project (score_labels.py, finetune_sentiment.py and evaluate_sentiment.py).");
 H2("7.5 Recommendations");
@@ -1361,6 +1410,11 @@ H1("References");
   "FastAPI documentation, [Online]. Available: https://fastapi.tiangolo.com",
   "PostgreSQL Global Development Group, \"PostgreSQL 17 documentation,\" [Online]. Available: https://www.postgresql.org/docs/17/",
   "Vercel, \"Next.js documentation,\" [Online]. Available: https://nextjs.org/docs",
+  "P. A. Grassi *et al.*, \"Digital identity guidelines: Authentication and lifecycle management,\" National Institute of Standards and Technology, Gaithersburg, MD, NIST Special Publication 800-63B, Jun. 2017.",
+  "Google, \"Google API Services User Data Policy,\" [Online]. Available: https://developers.google.com/terms/api-services-user-data-policy",
+  "Render, \"Render documentation,\" [Online]. Available: https://render.com/docs",
+  "Neon, \"Neon documentation,\" [Online]. Available: https://neon.com/docs",
+  "Brevo, \"Brevo API reference: transactional e-mails,\" [Online]. Available: https://developers.brevo.com",
   "HiLCoE School of Computer Science and Technology, *Senior Project Documentation Guideline*, Version 1.4.3, 2024.",
 ].forEach((r, i) => body.push(new Paragraph({
   children: [new TextRun({ text: `[${i + 1}] ` }), ...runs(r)], spacing: { after: 100 }, indent: { left: 567, hanging: 567 },
@@ -1380,31 +1434,34 @@ NUM([
   "In a second terminal run `cd frontend`, `npm install` and `npm run dev`, then open http://localhost:3000.",
 ]);
 P("On macOS, if port 5000 is already in use, turn off *AirPlay Receiver* in System Settings → General → AirDrop & Handoff.");
-H3("A.2 Production deployment (summary)");
+H3("A.2 Online deployment (summary)");
+P("The steps below reproduce the online deployment of Section 4.5. Secret values are entered only in the dashboards of the hosting services, never in the code repository.");
 NUM([
-  "Create an Ubuntu Server 24.04 virtual machine (4 vCPU, 8–16 GB RAM) and point a domain name to it.",
-  "Install Python 3.12, Node.js 22, PostgreSQL 17 and Nginx; create the database and run `python -m app.db.migrate`.",
-  "In `.env` set ENV=production and HTTPS addresses for APP_URL, FRONTEND_URL and GOOGLE_REDIRECT_URI, and add the new redirect URI to the Google OAuth client.",
-  "Build the frontend with `npm run build`; run `next start` and Gunicorn with Uvicorn workers as systemd services.",
-  "Configure Nginx to forward `/` to Next.js and the API paths to FastAPI, and obtain a TLS certificate (for example with Let's Encrypt).",
-  "Allow only ports 22, 80 and 443 in the firewall and schedule a daily PostgreSQL backup.",
+  "**Code and model:** publish the project to a private GitHub repository (the `models/` folder is excluded) and upload the fine-tuned model to a private Hugging Face Hub repository.",
+  "**Database (Neon):** create a project with PostgreSQL 17, copy the *direct* connection string, and import the data with `pg_dump` and `psql` (or start empty; the tables are created automatically).",
+  "**API (Render):** choose New → Blueprint and select the repository. Render reads `render.yaml`, installs `deploy/requirements-api.txt` and starts `deploy/render-start.sh`, which applies the migrations and starts Uvicorn. Under Environment, add the variables of Annex D (DATABASE_URL, a new 64-character SESSION_SECRET_KEY, APP_URL, FRONTEND_URL, the Google and YouTube keys, EMAIL_PROVIDER=brevo, BREVO_API_KEY, EMAIL_FROM, ADMIN_EMAILS) and check `https://<api>.onrender.com/health`.",
+  "**Web application (Vercel):** choose Add New → Project, import the repository, set Root Directory to `frontend` and the variable BACKEND_URL to the Render address, and deploy. Always use the production address (for example https://smmci.vercel.app).",
+  "**E-mail (Brevo):** add and confirm a sender address, create an API key with only the *Transactional emails* permission, and turn off IP blocking if it is enabled.",
+  "**Google:** add `https://<website>/api/auth/youtube/callback` as an authorised redirect URI, and in Google Auth Platform → Branding enter the home page, `/privacy` and `/terms` addresses.",
+  "**Analysis worker:** on a computer with the model and at least 8 GB of memory, run `sh deploy/run-worker-online.sh`; it connects to the online database and analyses every queued run.",
 ]);
 H3("A.3 Obtaining Google credentials");
 NUM([
   "In Google Cloud Console create a project and enable **YouTube Data API v3** (APIs & Services → Library).",
   "Create an **API key** (APIs & Services → Credentials → Create credentials → API key) restricted to YouTube Data API v3.",
   "In **Google Auth Platform**, complete the set-up (External audience), add your Gmail under Audience → Test users, and add the `youtube.readonly` scope under Data Access.",
-  "Under Clients, create a **Web application** client with redirect URI `http://localhost:5000/auth/youtube/callback` for development (in production `https://<your-domain>/auth/youtube/callback`) and copy the client ID and secret.",
+  "Under Clients, create a **Web application** client with redirect URI `http://localhost:5000/auth/youtube/callback` for development (online: `https://smmci.vercel.app/api/auth/youtube/callback`) and copy the client ID and secret.",
 ]);
 H3("A.4 Using the system");
 NUM([
-  "**Sign up** at the sign-up page with your name, e-mail and a password of at least 8 characters with an uppercase letter and a number.",
-  "**Connect YouTube:** click Connect YouTube and allow read-only access. If Google warns that the app is unverified, choose Advanced → Go to the app (expected for a test app).",
+  "**Open** https://smmci.vercel.app (or http://localhost:3000 on a development computer). If the first page takes a while to load, the online services are waking up after a pause.",
+  "**Sign up** with your name, e-mail and a password. The checklist under the field shows which rules are met and a bar shows the strength; use a longer password made of a few unrelated words. Tick *I have read and agree to the Terms of Service and the Privacy Policy* (both open from the links) and click Create Account.",
+  "**Connect YouTube (optional):** click Connect YouTube and allow read-only access, or click *Skip for now* — any public video or channel can be monitored without it, and the account can be connected later in Settings. If Google warns that the app is unverified, choose Advanced → Go to the app.",
   "**Create a workspace:** enter a name, choose the brand channel, and optionally add brand aliases and aspects.",
   "**Sources:** your channel is added automatically. To add another, click Add source and paste a channel URL, or paste a single video link (youtube.com/watch?v=…, youtu.be/…, /shorts/…) to analyse just that video. Use Edit limits to change videos per run and comments per video.",
   "**Collect comments:** click Run now on a source (a video link starts by itself). The progress bar shows Collect → Analyse → Done; wait until it shows 100%. The indicator at the top of every page shows the same status.",
   "**View results:** Dashboard (overview), Comment Intelligence (individual comments), Analytics (trends, aspects, topics) and Alerts.",
-  "**Settings:** manage brand aliases, aspects, alert thresholds and members. Use the language switch to change between English and Amharic.",
+  "**Settings:** manage brand aliases, aspects, alert thresholds and members. Use the language switch to change between English and Amharic, and the sun/moon button to change between the light and the dark theme.",
   "**Account:** verify your e-mail with the link sent at sign-up (or Resend on the yellow banner). On the Profile page you can change your password. If you forget it, click *Forgot password?* on the login page.",
   "**Administration (administrators only):** open Admin in the sidebar to see system totals, YouTube quota used today and recent failures, to manage accounts (verify, send reset link, deactivate, reactivate, grant or remove admin, delete) and to read the audit log.",
 ]);
@@ -1412,15 +1469,17 @@ H3("A.5 Error handling and help");
 TABLE("Common messages and solutions",
   ["Message or symptom", "Cause", "Solution"],
   [
-    ["\"Password must be at least 8 characters\"", "Password rule not met", "Use 8+ characters with an uppercase letter and a digit"],
+    ["\"Password is too common or easy to guess\" or another password rule", "The new password does not satisfy the password policy", "Follow the checklist under the field; use a longer password of unrelated words that does not contain your name or e-mail"],
+    ["\"Please accept the Terms of Service and Privacy Policy…\"", "Agreement box not ticked", "Read the two documents and tick the box"],
+    ["\"The server took too long to respond…\"", "The online services were paused and are waking up", "Wait a moment and try again"],
     ["\"Invalid email or password\"", "Wrong credentials", "Check e-mail and password"],
-    ["Error 400: redirect_uri_mismatch", "Redirect URI differs from Google client", "Use exactly http://localhost:5000/auth/youtube/callback"],
+    ["Error 400: redirect_uri_mismatch", "Redirect URI differs from Google client", "Register exactly http://localhost:5000/auth/youtube/callback (local) or https://smmci.vercel.app/api/auth/youtube/callback (online)"],
     ["Error 403: access_denied", "Gmail not added as test user", "Add it under Google Auth Platform → Audience → Test users"],
     ["Returned with no_youtube_channel", "Google account has no channel", "Create a YouTube channel and connect again"],
     ["\"You are not a member of this workspace\"", "Opening another organization's workspace", "Ask the owner to invite you"],
     ["Most comments neutral", "Brand filter on, or models still downloading", "Set ANALYSIS_REQUIRE_BRAND_MENTION=false; wait for the first model download; reanalyse"],
     ["quotaExceeded during collection", "Daily YouTube quota used", "Collection resumes automatically after the quota resets"],
-    ["Verification or reset e-mail not received", "SMTP not configured, wrong app password or blocked port", "Set EMAIL_PROVIDER=smtp, use a Gmail app password and port 465; check the spam folder"],
+    ["Verification or reset e-mail not received", "E-mail provider not configured, or the message was filtered", "Online: check EMAIL_PROVIDER=brevo and BREVO_API_KEY; locally: EMAIL_PROVIDER=smtp with a Gmail app password and port 465; check the spam folder"],
     ["\"This source is already running\"", "Run now pressed while the source is collecting", "Wait for the progress bar to finish"],
     ["Progress shows \"The run stopped unexpectedly\"", "Server restarted during a run", "Press Run now again"],
     ["\"Administrator access is required\"", "Non-administrator opened the admin page", "Ask an administrator for access"],
@@ -1447,14 +1506,15 @@ TABLE("Main environment variables (.env)",
     ["SESSION_SECRET_KEY", "Secret for signing session cookies", "64 random hexadecimal characters"],
     ["YOUTUBE_API_KEY", "YouTube Data API key", "AIza…"],
     ["GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET", "OAuth client", "…apps.googleusercontent.com / GOCSPX-…"],
-    ["GOOGLE_REDIRECT_URI", "OAuth callback", "http://localhost:5000/auth/youtube/callback"],
+    ["GOOGLE_REDIRECT_URI", "OAuth callback", "http://localhost:5000/auth/youtube/callback; online https://smmci.vercel.app/api/auth/youtube/callback"],
     ["SCHEDULER_ENABLED", "Run scheduled ingestion", "false"],
     ["ANALYSIS_AUTO_RUN_ENABLED", "Start the analysis worker with the API", "true"],
     ["ANALYSIS_REQUIRE_BRAND_MENTION", "Analyse only brand-mentioning comments", "true (set false for research)"],
     ["ANALYSIS_WORKER_BATCH_SIZE", "Comments per batch", "10"],
     ["ENV", "development or production (production makes cookies secure-only)", "development"],
     ["APP_URL / FRONTEND_URL", "Public addresses of the API and the web application", "https://… in production"],
-    ["EMAIL_PROVIDER", "console (print), smtp or resend", "smtp"],
+    ["EMAIL_PROVIDER", "console (print), smtp, brevo or resend", "brevo (online), smtp (local)"],
+    ["BREVO_API_KEY", "Brevo API key with the Transactional emails permission", "xkeysib-…"],
     ["SMTP_HOST / SMTP_PORT", "Mail server", "smtp.gmail.com / 465"],
     ["SMTP_USERNAME / SMTP_PASSWORD", "Sending account and its app password", "name@gmail.com / 16-character app password"],
     ["EMAIL_FROM", "Sender shown in e-mails", "Social Media Monitoring <name@gmail.com>"],
@@ -1465,6 +1525,7 @@ TABLE("Main environment variables (.env)",
     ["ANALYSIS_ASPECT_CLAUSE_LEVEL", "Score each aspect on its own clause (false: whole comment)", "true"],
     ["AMHARIC_SENTIMENT_MODEL", "Folder of the fine-tuned model or a Hugging Face model id", "models/afroxlmr-smmci"],
     ["SENTIMENT_NON_ENGLISH_TO_AMHARIC_MODEL", "Send every non-English comment to that model", "true"],
+    ["BACKEND_URL (web application)", "Address of the API that /api requests are forwarded to", "https://smmci-api.onrender.com"],
   ], [2.6, 2.3, 2.1]);
 
 H2("Annex E: Labelling Guideline (summary)");
@@ -1509,7 +1570,7 @@ const front = [
   ...memberLines(),
   new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 1000, after: 1000 }, children: [
     new TextRun({ text: "A SENIOR PROJECT DOCUMENT SUBMITTED TO THE UNDERGRADUATE PROGRAMME OFFICE IN PARTIAL FULFILLMENT OF THE REQUIREMENTS FOR THE DEGREE OF BACHELOR OF SCIENCE IN ", font: "Calibri", size: 32, bold: true }),
-    new TextRun({ text: "[COMPUTER SCIENCE / SOFTWARE ENGINEERING]", font: "Calibri", size: 32, bold: true, shading: { type: ShadingType.CLEAR, color: "auto", fill: "FFFF00" } }),
+    new TextRun({ text: "SOFTWARE ENGINEERING", font: "Calibri", size: 32, bold: true }),
   ] }),
   C("Advisor:", 32, { bold: true, after: 120 }),
   C("DR. HASSEN R.", 32, { bold: true, after: 1000 }),
@@ -1533,24 +1594,24 @@ const front = [
   new Paragraph({ alignment: AlignmentType.JUSTIFIED, spacing: { after: 160 }, children: runs("We thank our advisor, **Dr. Hassen R.**, for the guidance, feedback and encouragement throughout this project. We also thank the staff of HiLCoE School of Computer Science and Technology for the knowledge and support provided during our studies, and the senior project coordinator for organizing the project process. We are grateful to the communication professionals who shared their needs with us, and to our families and friends for their patience and support.") }),
   new Paragraph({ alignment: AlignmentType.JUSTIFIED, children: runs("Finally, we acknowledge the open-source community and the researchers who published the pretrained language models and tools on which this system is built, and the AI assistants (Claude and other chatbots) that supported our work as described in Section 1.8.5.") }),
   pb(),
-  // Executive summary
-  new Paragraph({ text: "Executive Summary", heading: HeadingLevel.TITLE }),
-  ...[
-    "**Problem.** Ethiopian organizations that communicate on YouTube receive large numbers of comments written in Amharic (Ge'ez script), English and Amharic typed in Latin letters. Reading them manually is slow, and existing tools are mostly English-centred, cannot monitor continuously, and give no warning when public opinion turns negative.",
-    "**Solution.** We developed Social Media Monitoring and Comment Intelligence (SMMCI), a web-based system that collects public YouTube comments through the official API, detects their language, filters spam, classifies sentiment with pretrained transformer models (AfroXLMR-AfriSenti for Amharic, Twitter-RoBERTa for English), scores user-defined aspects, groups comments into topics, and raises alerts when negative sentiment or spam exceeds configurable thresholds. Channels or single video links can be monitored, every run shows live progress, and each source gets a built-in written summary. Results are shown in a bilingual (English/Amharic) dashboard with role-based workspaces; accounts support e-mail verification and password recovery, and a platform administrator manages accounts through an audited admin dashboard.",
-    "**Methodology.** The project followed an iterative object-oriented approach: requirements were gathered from document review, observation of real comments and informal discussions; the system was modelled in UML; implemented with FastAPI, PostgreSQL, Next.js and Hugging Face Transformers; tested with 496 automated tests and functional end-to-end tests on real data; and evaluated on 1,500 comments labelled by the three team members.",
-    "**Results.** On 71 real comments from an Ethiopian channel, the team discovered and fixed three problems that had made the analysis ineffective: an always-on brand filter, a silently failing Amharic model, and misidentification of Romanized Amharic, which made up 24% of the comments. After the fixes all 71 comments were analysed, the share of neutral labels dropped from 100% to 48%, and Romanized Amharic comments were routed to the Amharic model. A second evaluation on 368 comments from two news and interview videos confirmed the pipeline at larger scale and revealed further issues, such as Tigrinya being treated as Amharic. Against 1,500 comments labelled by the team (agreement κ = 0.776), the first version of the system reached 64.6% accuracy and only 41.8% for Romanized Amharic. Keeping emoji for the models and fine-tuning the Amharic model on the team's own labelled comments raised accuracy on unseen test comments from 65.9% to 83.4%, and for Romanized Amharic from 40% to 72%. The language of 92.3% of comments is identified correctly, and all 495 automated tests pass.",
-    "**Challenges and future work.** Training models for Ethiopian languages from scratch needs large labelled datasets and long training time that were not available, so pretrained models were used and only the Amharic model was fine-tuned. The next step is a larger, independently labelled dataset, especially for Romanized Amharic and negative comments. Future work extends this to our own models for Afaan Oromo, Tigrinya and other Ethiopian languages, and to images, video and other platforms.",
-  ].map((t) => new Paragraph({ alignment: AlignmentType.JUSTIFIED, spacing: { after: 140 }, children: runs(t) })),
-  pb(),
   // TOC
   new TableOfContents("Table of Contents", { hyperlink: true, headingStyleRange: "1-3" }),
   pb(),
   new Paragraph({ text: "List of Figures", heading: HeadingLevel.TITLE }),
-  ...figures.map((f, i) => new Paragraph({ spacing: { after: 40, line: 300 }, children: [new TextRun({ text: `Figure ${i + 1}: ${f}`, size: 22 })] })),
+  ...figures.map((f, i) => new Paragraph({ spacing: { after: 20, line: 240 }, children: [new TextRun({ text: `Figure ${i + 1}: ${f}`, size: 22 })] })),
   pb(),
   new Paragraph({ text: "List of Tables", heading: HeadingLevel.TITLE }),
-  ...tables.map((t, i) => new Paragraph({ spacing: { after: 40, line: 300 }, children: [new TextRun({ text: `Table ${i + 1}: ${t}`, size: 22 })] })),
+  ...tables.map((t, i) => new Paragraph({ spacing: { after: 20, line: 240 }, children: [new TextRun({ text: `Table ${i + 1}: ${t}`, size: 22 })] })),
+  pb(),
+  // Executive summary
+  new Paragraph({ text: "Executive Summary", heading: HeadingLevel.TITLE }),
+  ...[
+    "**Problem.** Ethiopian organizations that communicate on YouTube receive large numbers of comments written in Amharic (Ge'ez script), English and Amharic typed in Latin letters. Reading them manually is slow, and existing tools are mostly English-centred, cannot monitor continuously, and give no warning when public opinion turns negative.",
+    "**Solution.** We developed Social Media Monitoring and Comment Intelligence (SMMCI), a web-based system that collects public YouTube comments through the official API, detects their language, filters spam, classifies sentiment with pretrained transformer models (AfroXLMR-AfriSenti for Amharic, Twitter-RoBERTa for English), scores user-defined aspects, groups comments into topics, and raises alerts when negative sentiment or spam exceeds configurable thresholds. Channels or single video links can be monitored, every run shows live progress, and each source gets a built-in written summary. Results are shown in a bilingual (English/Amharic) dashboard with role-based workspaces and light and dark themes; accounts support a password strength policy, e-mail verification and password recovery, and a platform administrator manages accounts through an audited admin dashboard. The system is deployed online at https://smmci.vercel.app with a public Privacy Policy and Terms of Service.",
+    "**Methodology.** The project followed an iterative object-oriented approach: requirements were gathered from document review, observation of real comments and informal discussions; the system was modelled in UML; implemented with FastAPI, PostgreSQL, Next.js and Hugging Face Transformers; tested with 496 automated tests and functional end-to-end tests on real data; and evaluated on 1,500 comments labelled by the three team members.",
+    "**Results.** On 71 real comments from an Ethiopian channel, the team discovered and fixed three problems that had made the analysis ineffective: an always-on brand filter, a silently failing Amharic model, and misidentification of Romanized Amharic, which made up 24% of the comments. After the fixes all 71 comments were analysed, the share of neutral labels dropped from 100% to 48%, and Romanized Amharic comments were routed to the Amharic model. A second evaluation on 368 comments from two news and interview videos confirmed the pipeline at larger scale and revealed further issues, such as Tigrinya being treated as Amharic. Against 1,500 comments labelled by the team (agreement κ = 0.776), the first version of the system reached 64.6% accuracy and only 41.8% for Romanized Amharic. Keeping emoji for the models and fine-tuning the Amharic model on the team's own labelled comments raised accuracy on unseen test comments from 65.9% to 83.4%, and for Romanized Amharic from 40% to 72%. The language of 92.3% of comments is identified correctly, and all 495 automated tests pass.",
+    "**Challenges and future work.** Training models for Ethiopian languages from scratch needs large labelled datasets and long training time that were not available, so pretrained models were used and only the Amharic model was fine-tuned. The next step is a larger, independently labelled dataset, especially for Romanized Amharic and negative comments. Future work extends this to our own models for Afaan Oromo, Tigrinya and other Ethiopian languages, and to images, video and other platforms.",
+  ].map((t) => new Paragraph({ alignment: AlignmentType.JUSTIFIED, spacing: { after: 140 }, children: runs(t) })),
   pb(),
   new Paragraph({ text: "Definitions, Acronyms and Abbreviations", heading: HeadingLevel.TITLE }),
 ];
@@ -1562,11 +1623,15 @@ const ACR = [
   ["API", "Application Programming Interface"],
   ["Aspect", "A dimension of interest to an organization, such as price, quality or service"],
   ["bcrypt", "Password-hashing algorithm used to store passwords securely"],
+  ["Brevo", "Transactional e-mail service used online to send verification and reset e-mails"],
+  ["CDN", "Content Delivery Network – servers around the world that deliver a website quickly"],
+  ["CSRF", "Cross-Site Request Forgery – an attack that makes a browser send unwanted requests"],
   ["Ge'ez script", "The Ethiopic writing system used for Amharic and Tigrinya"],
   ["HTTP / REST / JSON", "Web protocol / architectural style for web APIs / data format used by the API"],
   ["Fine-tuning", "Further training of a pretrained model on a smaller, task-specific labelled dataset"],
   ["HTTPS / TLS", "Encrypted web protocol / the encryption layer it uses"],
   ["LLM", "Large Language Model, such as the models behind general AI chatbots"],
+  ["Neon / Render / Vercel", "Cloud services that host the database / the API / the web application"],
   ["NLP", "Natural Language Processing"],
   ["OAuth 2.0", "Standard for granting an application limited access to a user's account"],
   ["OOSE", "Object-Oriented Software Engineering"],
@@ -1586,7 +1651,7 @@ front.push(new Table({ width: { size: TEXT_W, type: WidthType.DXA }, columnWidth
     ...ACR.map(([a, b], i) => new TableRow({ children: [cell(`**${a}**`, acrW[0], false, i % 2 ? "F5F7FA" : undefined), cell(b, acrW[1], false, i % 2 ? "F5F7FA" : undefined)] }))] }));
 
 // =================================================================== DOCUMENT
-const heading = (size) => ({ run: { font: BODY, size, bold: true, color: NAVY }, paragraph: { spacing: { before: 280, after: 140, line: 276 }, keepNext: true, keepLines: true } });
+const heading = (size) => ({ run: { font: BODY, size, bold: true, color: NAVY }, paragraph: { spacing: { before: 220, after: 100, line: 276 }, keepNext: true, keepLines: true } });
 const doc = new Document({
   creator: "Enku Girma, Huda Salhadin, Abel Dereje",
   title: "Social Media Monitoring and Comment Intelligence – Senior Project Final Document",
@@ -1595,7 +1660,7 @@ const doc = new Document({
     default: {
       document: { run: { font: BODY, size: 24 }, paragraph: { spacing: { line: 360 } } },
       title: { run: { font: BODY, size: 32, bold: true, color: NAVY }, paragraph: { spacing: { before: 0, after: 240 }, alignment: AlignmentType.CENTER, keepNext: true } },
-      heading1: { ...heading(32), paragraph: { spacing: { before: 0, after: 240, line: 276 }, keepNext: true } },
+      heading1: { ...heading(30), paragraph: { spacing: { before: 0, after: 240, line: 276 }, keepNext: true } },
       heading2: heading(28),
       heading3: heading(26),
     },

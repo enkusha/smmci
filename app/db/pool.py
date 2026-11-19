@@ -1,6 +1,7 @@
 # app/db/pool.py
 from __future__ import annotations
 
+import asyncio
 import logging
 from contextlib import asynccontextmanager
 from typing import Any, AsyncGenerator
@@ -15,18 +16,41 @@ logger = logging.getLogger(__name__)
 _pool: Pool | None = None
 
 
+# Retry delays (seconds) when the database cannot be reached at startup, e.g.
+# while a paused managed database (Neon) is waking up.
+_CONNECT_RETRY_DELAYS = (2, 5, 10, 20)
+
+
 async def init_pool() -> None:
     """Create the asyncpg connection pool. Call once at startup."""
     global _pool
-    _pool = await asyncpg.create_pool(
+    for attempt, delay in enumerate((*_CONNECT_RETRY_DELAYS, None), start=1):
+        try:
+            _pool = await _create_pool()
+            break
+        except (OSError, asyncio.TimeoutError, asyncpg.exceptions.CannotConnectNowError,
+                asyncpg.exceptions.ConnectionDoesNotExistError) as exc:
+            if delay is None:
+                raise
+            logger.warning("[DB] Database not reachable (%s, attempt %d); retrying in %d s",
+                           exc.__class__.__name__, attempt, delay)
+            await asyncio.sleep(delay)
+    logger.info("[DB] Connection pool initialised")
+
+
+async def _create_pool() -> Pool:
+    return await asyncpg.create_pool(
         dsn=settings.database_url,
         min_size=2,
         max_size=20,
         timeout=settings.database_connect_timeout_seconds,
         command_timeout=30,
+        # Close connections idle for over a minute. Managed databases such as
+        # Neon drop connections when they pause after a few idle minutes; without
+        # this the pool would hand out a dead connection after such a pause.
+        max_inactive_connection_lifetime=60,
         ssl="require" if settings.is_production else None,
     )
-    logger.info("[DB] Connection pool initialised")
 
 
 async def close_pool() -> None:

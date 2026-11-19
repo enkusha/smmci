@@ -12,6 +12,8 @@ from __future__ import annotations
 import argparse
 import asyncio
 import logging
+
+import asyncpg
 from typing import TYPE_CHECKING, Any
 from uuid import UUID
 
@@ -869,7 +871,7 @@ async def run_worker(args: argparse.Namespace) -> None:
             return
 
         while True:
-            queued_run = await _claim_next_queued_run()
+            queued_run = await _claim_next_queued_run_safely()
             if queued_run:
                 run_id = queued_run["id"]
                 total_processed = 0
@@ -883,14 +885,42 @@ async def run_worker(args: argparse.Namespace) -> None:
                         run_id=run_id,
                     )
                     await _mark_worker_run_finished(run_id, "completed", total_processed)
+                except _CONNECTION_ERRORS as exc:
+                    # The database went away mid-run; the run is picked up again
+                    # by the stale-run check once the connection is back.
+                    logger.warning("[AnalysisWorker] Run %s interrupted: database connection lost (%s)", run_id, exc.__class__.__name__)
                 except Exception as exc:
-                    await _mark_worker_run_finished(run_id, "failed", total_processed, str(exc))
+                    try:
+                        await _mark_worker_run_finished(run_id, "failed", total_processed, str(exc))
+                    except _CONNECTION_ERRORS:
+                        logger.warning("[AnalysisWorker] Could not record failure of run %s: database connection lost", run_id)
                     logger.exception("[AnalysisWorker] Run %s failed", run_id)
             else:
                 logger.debug("[AnalysisWorker] No queued runs")
             await asyncio.sleep(args.poll_interval)
     finally:
         await close_pool()
+
+
+# Errors meaning the database connection was lost (for example when a managed
+# database pauses after being idle). The worker waits and tries again.
+_CONNECTION_ERRORS = (
+    asyncpg.exceptions.ConnectionDoesNotExistError,
+    asyncpg.exceptions.InterfaceError,
+    asyncpg.exceptions.CannotConnectNowError,
+    ConnectionError,
+    OSError,
+    asyncio.TimeoutError,
+)
+
+
+async def _claim_next_queued_run_safely() -> dict[str, Any] | None:
+    """Like _claim_next_queued_run, but a lost database connection is not fatal."""
+    try:
+        return await _claim_next_queued_run()
+    except _CONNECTION_ERRORS as exc:
+        logger.warning("[AnalysisWorker] Database connection lost (%s); retrying on the next poll", exc.__class__.__name__)
+        return None
 
 
 def parse_args() -> argparse.Namespace:
