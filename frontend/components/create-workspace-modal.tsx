@@ -12,6 +12,8 @@ type CreateWorkspaceModalProps = {
   open: boolean;
   onClose?: () => void;
   required?: boolean;
+  /** First-run only: let the user skip the form; a default workspace is created. */
+  allowSkip?: boolean;
 };
 
 // Seed names have keyword lists in English, Amharic and Romanized Amharic
@@ -34,6 +36,7 @@ export function CreateWorkspaceModal({
   open,
   onClose,
   required = false,
+  allowSkip = false,
 }: CreateWorkspaceModalProps) {
   const router = useRouter();
   const { createWorkspace, setActiveWorkspace } = useWorkspace();
@@ -118,11 +121,6 @@ export function CreateWorkspaceModal({
       setError("Workspace name is required.");
       return;
     }
-    if (!selectedAccountId) {
-      setError("Select the brand YouTube account for this workspace.");
-      return;
-    }
-
     setIsLoading(true);
     try {
       const workspace = await createWorkspace(
@@ -164,6 +162,26 @@ export function CreateWorkspaceModal({
     }
   };
 
+  // "Skip for now": a default workspace with the standard aspects, so every page
+  // works at once; the user goes to Sources to paste a video or channel link.
+  const skip = async () => {
+    setError(null);
+    setIsLoading(true);
+    try {
+      const workspace = await createWorkspace("My workspace", "Created automatically; rename it in Settings.");
+      setActiveWorkspace(workspace);
+      for (const aspect of parseList(DEFAULT_ASPECTS)) {
+        await api.workspaces.addAspect(workspace.id, { name: aspect });
+      }
+      onClose?.();
+      router.push("/sources");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not create the workspace. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 px-4 py-8 backdrop-blur-sm">
       <div className="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-white/10 bg-slate-950/95 p-6 text-slate-100 shadow-2xl shadow-black/50 sm:p-8">
@@ -180,15 +198,16 @@ export function CreateWorkspaceModal({
                 Create a brand workspace
               </h2>
               <p className="mt-2 text-sm leading-6 text-slate-400">
-                This workspace organizes the sources, analysis, comments, and
-                alerts under your connected brand account.
+                A workspace holds your sources, comments, analysis and alerts.
+                Linking a brand YouTube channel is optional — you can monitor any
+                public video or channel link.
               </p>
             </div>
           </div>
-          {!required && (
+          {(!required || allowSkip) && (
             <button
               type="button"
-              onClick={close}
+              onClick={required ? skip : close}
               disabled={isLoading}
               className="rounded-full border border-white/10 bg-white/5 p-2 text-slate-300 hover:bg-white/10 hover:text-white disabled:opacity-50"
               aria-label="Close workspace setup"
@@ -229,18 +248,22 @@ export function CreateWorkspaceModal({
                   <option value="" className="bg-slate-900">
                     Loading accounts...
                   </option>
-                ) : socialAccounts.length === 0 ? (
-                  <option value="" className="bg-slate-900">
-                    No connected YouTube account
-                  </option>
                 ) : (
-                  socialAccounts.map((account) => (
-                    <option key={account.id} value={account.id} className="bg-slate-900">
-                      {account.platform_username || account.platform_user_id}
+                  <>
+                    <option value="" className="bg-slate-900">
+                      None — monitor any public video or channel link
                     </option>
-                  ))
+                    {socialAccounts.map((account) => (
+                      <option key={account.id} value={account.id} className="bg-slate-900">
+                        {account.platform_username || account.platform_user_id}
+                      </option>
+                    ))}
+                  </>
                 )}
               </select>
+              <span className="block text-xs text-slate-500">
+                Optional. Connect a YouTube account later in Settings to link your own channel.
+              </span>
             </label>
           </div>
 
@@ -318,6 +341,16 @@ export function CreateWorkspaceModal({
               </>
             )}
           </button>
+          {allowSkip && (
+            <button
+              type="button"
+              onClick={skip}
+              disabled={isLoading}
+              className="w-full text-center text-sm font-medium text-slate-400 hover:text-white disabled:opacity-50"
+            >
+              Skip for now — create &ldquo;My workspace&rdquo; and add a video link
+            </button>
+          )}
         </form>
       </div>
     </div>,

@@ -77,7 +77,8 @@ class Settings(BaseSettings):
     smtp_password: str = ""
     smtp_use_tls: bool = True
     # When true, unverified users cannot connect a YouTube account.
-    require_email_verification: bool = False
+    # New accounts must open the e-mail link before using anything but their account.
+    require_email_verification: bool = True
 
     # Platform administrators: comma-separated emails that are made admin at
     # startup and on login/registration. Further admins are promoted from the

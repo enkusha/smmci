@@ -58,10 +58,10 @@ async def create_session(user_id: UUID, request) -> str:
 
 
 async def validate_session(token: str) -> dict | None:
-    """Return {session_id, user_id, is_active, is_admin} or None if not valid."""
+    """Return {session_id, user_id, is_active, is_admin, is_verified} or None if not valid."""
     row = await fetchrow(
         """
-        SELECT s.id AS session_id, s.user_id, s.last_seen_at, u.is_active, u.is_admin
+        SELECT s.id AS session_id, s.user_id, s.last_seen_at, u.is_active, u.is_admin, u.is_verified
         FROM user_sessions s
         JOIN users u ON u.id = s.user_id
         WHERE s.session_token = $1

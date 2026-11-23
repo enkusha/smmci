@@ -21,7 +21,7 @@ export function CreateFirstWorkspace() {
         </p>
       </div>
 
-      <CreateWorkspaceModal open required />
+      <CreateWorkspaceModal open required allowSkip />
     </div>
   );
 }

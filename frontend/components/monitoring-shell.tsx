@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { ThemeToggle } from "@/components/theme-toggle";
+import { VerifyEmailRequired } from "@/components/verify-email-required";
 import { useState, useRef, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -337,6 +338,11 @@ export function MonitoringShell({
       {t("admin", "nav")}
     </Link>
   ) : null;
+
+  // Step 1: the e-mail must be verified before anything else (the server enforces it too).
+  if (user?.email_verification_required) {
+    return <VerifyEmailRequired />;
+  }
 
   if (!adminRoute && isLoadingSocialAccounts && !user?.youtube_prompt_skipped_at) {
     return <ConnectSocialFirst isLoading />;

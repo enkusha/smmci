@@ -378,6 +378,8 @@ export interface User {
   terms_accepted_at?: string | null
   terms_version?: string | null
   youtube_prompt_skipped_at?: string | null
+  /** True while the user must still open the e-mail verification link. */
+  email_verification_required?: boolean
 }
 
 export interface Workspace {

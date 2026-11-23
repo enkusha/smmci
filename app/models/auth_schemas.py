@@ -4,7 +4,7 @@ from __future__ import annotations
 from datetime import datetime
 from uuid import UUID
 
-from pydantic import BaseModel, EmailStr, Field, field_validator, model_validator
+from pydantic import BaseModel, EmailStr, Field, computed_field, field_validator, model_validator
 
 from app.services.password_policy import first_problem
 
@@ -103,6 +103,13 @@ class UserPublic(BaseModel):
     youtube_prompt_skipped_at: datetime | None = None
 
     model_config = {"from_attributes": True}
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def email_verification_required(self) -> bool:
+        """True while this user must still open the verification link to use the system."""
+        from app.config import settings
+        return settings.require_email_verification and not self.is_verified
 
 
 class AuthResponse(BaseModel):
